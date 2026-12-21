@@ -4,9 +4,11 @@
 
 이름은 여백(Margin)과 여관(Inn)을 겹쳐 지었습니다. 머물게는 하고 싶지만 방해하고는 싶지 않다는 것이 이 스킨의 기준입니다. 독자가 손을 대면 화면이 대답하고, 읽는 동안에는 가만히 있습니다.
 
-![MargInn을 적용한 PC 홈. 위에는 검색과 최근 글, 아래에는 대표 글 세 편과 전체 글 목록이 있다.](preview.png)
+[![MargInn을 쓰는 A.A.F의 PC 첫 화면. 블로그 이름과 선 그림 아래에 애니 추천 글 세 편이 보인다.](preview.png)](https://azunyaa.tistory.com/)
 
-위 화면은 가상의 블로그에 적용한 예시입니다. 실제로 쓰이는 모습은 [A.A.F](https://azunyaa.tistory.com)와 [소개 페이지](https://azunyaa.tistory.com/pages/MargInn)에서 볼 수 있습니다. A.A.F에만 있는 작품 검색과 뉴스 배너는 이 배포판에 들어 있지 않습니다.
+[A.A.F에서 애니 추천 글 읽기](https://azunyaa.tistory.com/) · [MargInn 소개와 색상 미리보기](https://azunyaa.tistory.com/pages/MargInn) · [배포판 기본 화면](preview1600.jpg)
+
+사진은 제가 운영하는 애니 추천 블로그 **A.A.F**의 첫 화면입니다. 큰 이름과 선 그림이 있는 첫 표지, 작품 검색과 뉴스·덕후 용어 배너는 A.A.F 전용입니다. 배포판의 PC 홈에는 블로그 검색과 최근 글이 나옵니다.
 
 ## 무엇이 다른가
 
