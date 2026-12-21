@@ -4031,6 +4031,8 @@ body .comment-form .submit button:focus {
   font-size: 17px;
 }
 .entry-content h3.marginn-numbered .marginn-name {
+  font-weight: 600;
+  color: var(--marginn-ink);
   text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -4653,7 +4655,7 @@ body .comment-form .submit button:focus {
 		line-height: 1.75;
 	}
 
-	/* 9. 소제목: PC 22px → 19px. 번호 칸과 제목의 맞춤은 PC와 같다 */
+	/* 9. 소제목 글자는 20px, 숫자와 영문 번호는 17px */
 	#content .entry-content h2 {
 		margin-top: 44px;
 		font-size: 21px;
@@ -4663,13 +4665,13 @@ body .comment-form .submit button:focus {
 		column-gap: 8px;
 		margin-top: 44px;
 		margin-bottom: 14px;
-		font-size: 19px;
+		font-size: 20px;
 		line-height: 1.47;
 	}
 	#content .entry-content h3.marginn-numbered .marginn-no:not(.marginn-extra) {
 		top: -2px;
-		font-size: 16px;
-		line-height: 28px;
+		font-size: 17px;
+		line-height: 29.4px;
 	}
 	#content .entry-content h3.marginn-numbered .marginn-extra {
 		font-size: 14px;
