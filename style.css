@@ -4176,11 +4176,39 @@ body .comment-form .submit button:focus {
 	}
 	.m-search-screen[open] { display: flex; flex-direction: column }
 	.m-search-screen::backdrop { background: transparent }
-	:is(#tt-body-index, #tt-body-category) .m-search-screen > nav.category {
+	/* 글의 분류에서 검색 줄 전체가 홈과 같은 검색 화면을 연다. */
+	.m-cat .m-search-link {
+		width: 100%;
+		justify-content: space-between;
+		padding: 0;
+		border: 0;
+		border-bottom: 1px solid var(--marginn-hairline);
+		background: none;
+		color: var(--marginn-control);
+		font: inherit;
+		font-size: 15px;
+		cursor: pointer;
+	}
+	.m-search-link svg { margin-right: 12px; color: var(--marginn-text) }
+	.m-search-screen .m-find { flex: none; margin-bottom: 0 }
+	.m-search-screen .m-picks {
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-bottom: max(16px, env(safe-area-inset-bottom));
+		padding: 5px 0 max(16px, env(safe-area-inset-bottom));
 	}
+	.m-picks a {
+		display: block;
+		padding: 12px 0;
+		color: var(--marginn-ink);
+		line-height: 1.5;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+	.m-search-screen .m-picks strong { display: block; font-size: 16px; font-weight: 400 !important }
+	.m-picks span { display: block; margin-top: 2px; color: var(--marginn-control); font-size: 13px }
+	.m-picks a:is(:active, :focus-visible) strong { text-decoration: underline; text-underline-offset: 4px }
+	.m-picks a:focus-visible { outline-offset: -2px }
 	.m-search-screen .m-find .m-search-back { margin: 0 0 0 -12px }
 	.m-search-screen .m-find input:focus { outline: none }
 	@media (prefers-reduced-motion: no-preference) {
@@ -4528,52 +4556,52 @@ body .comment-form .submit button:focus {
 
 	/* 5-2. 분류 목록: 상위 분류는 한 줄에 하나, 하위 분류는 이어서 쓴다(한 줄에 하나씩 쓰면 화면 두 장 길이가 된다).
 	        지금 보는 분류만 주황. 새 글은 PC와 같은 주황 점 */
-	:is(#m-cat, .m-search-screen) nav.category {
+	#m-cat nav.category {
 		margin: 0;
 		padding-bottom: 4px;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul li {
+	#m-cat nav.category ul li {
 		padding: 0;
 		font-weight: 400;
 		font-size: 16px;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul li:before {
+	#m-cat nav.category ul li:before {
 		content: none;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul li ul,
-	:is(#m-cat, .m-search-screen) nav.category ul li ul li ul {
+	#m-cat nav.category ul li ul,
+	#m-cat nav.category ul li ul li ul {
 		overflow: visible;
 		margin: 0;
 		padding: 0;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul li a {
+	#m-cat nav.category ul li a {
 		display: block;
 		text-decoration: none;
 		line-height: 44px;
 		color: var(--marginn-soft-black);
 	}
 	/* 상위 분류와 하위 분류가 섞여 보이지 않게 상위 분류 앞에 여백을 둔다 */
-	:is(#m-cat, .m-search-screen) nav.category .category_list > li + li {
+	#m-cat nav.category .category_list > li + li {
 		margin-top: 8px;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul.sub_category_list {
+	#m-cat nav.category ul.sub_category_list {
 		display: flex;
 		flex-wrap: wrap;
 		column-gap: 17px;
 		padding-bottom: 6px;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul.sub_category_list li {
+	#m-cat nav.category ul.sub_category_list li {
 		font-size: 14px;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul.sub_category_list li a {
+	#m-cat nav.category ul.sub_category_list li a {
 		line-height: 38px;
 		color: var(--marginn-text);
 	}
 	/* 접힌 줄의 이름과 같은 '분류 전체보기' 링크는 한 번 더 보이지 않게 한다(HTML에는 남는다) */
-	:is(#m-cat, .m-search-screen) nav.category .tt_category > li > a.link_tit {
+	#m-cat nav.category .tt_category > li > a.link_tit {
 		display: none;
 	}
-	:is(#m-cat, .m-search-screen) nav.category ul li.selected > a {
+	#m-cat nav.category ul li.selected > a {
 		color: var(--marginn-accent);
 	}
 	.list-type-thumbnail .post-item .date { color: var(--marginn-control); }

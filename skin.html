@@ -300,16 +300,17 @@
 					</div>
 				</s_notice_rep>
 
+				<!-- 홈과 모바일 검색에서 함께 쓰는 대표 글. 검색에는 제목과 data-note만 표시한다. -->
+				<template id="featured-source">
+					<!-- 여기에 대표 글 링크를 넣는다. README의 예시 참고. -->
+				</template>
 				<s_list>
-					<!-- 대표 글은 featured-track 안에 직접 넣거나 비워 두면 인기 글에서 가져온다. -->
 					<section class="featured-posts" hidden aria-labelledby="featured-title">
 						<div class="post-header">
 							<h2 id="featured-title"><span>대표 글</span><em></em></h2>
 						</div>
 						<div class="featured-viewport">
-							<ul class="featured-track" id="featured-track">
-								<!-- 여기에 대표 글 링크를 넣는다. README의 예시 참고. -->
-							</ul>
+							<ul class="featured-track" id="featured-track"></ul>
 							<button type="button" class="prev" aria-controls="featured-track">이전 대표 글</button>
 							<button type="button" class="next" aria-controls="featured-track">다음 대표 글</button>
 						</div>
@@ -324,6 +325,7 @@
 								return;
 							}
 						var track = w.querySelector(".featured-track");
+						track.appendChild(document.getElementById("featured-source").content.cloneNode(true));
 						w.hidden = true;
 						document.addEventListener("DOMContentLoaded", function () {
 							/* 직접 고른 글이 없으면 사이드바 인기 글을 쓴다. */
@@ -1286,11 +1288,29 @@
 		return form;
 	}
 
+	function searchPicks() {
+		var picks = el("nav", "m-picks"), source = document.getElementById("featured-source");
+		var list = source && source.content.querySelectorAll("a[href]");
+		if (!list || !list.length) list = document.querySelectorAll("#popular li a[href]");
+		picks.setAttribute("aria-label", "대표 글");
+		Array.prototype.slice.call(list, 0, 5).forEach(function (item) {
+			var name = item.querySelector(".title, .featured-title") || item;
+			var title = item.dataset.searchTitle || name.textContent.trim();
+			if (!title) return;
+			var link = el("a"), note = item.dataset.note;
+			link.href = item.getAttribute("href");
+			link.appendChild(el("strong", "", title));
+			if (note) link.appendChild(el("span", "", note));
+			picks.appendChild(link);
+		});
+		return picks;
+	}
+
 	var launch = window.HTMLDialogElement && document.querySelector(":is(#tt-body-index, #tt-body-category) #header .m-search-open");
 	function buildHeaderSearch() {
-		if (!launch) return;
-		var panel = document.getElementById("m-cat"), nav = panel && panel.querySelector("nav.category"),
-			screen = el("dialog", "m-search-screen"), form = makeSearch(),
+		var opener = launch || document.querySelector("#m-cat .m-search-link");
+		if (!opener) return;
+		var screen = el("dialog", "m-search-screen"), form = makeSearch(), picks = searchPicks(),
 			input = form.querySelector("input"), back = el("button", "m-search-back");
 		back.type = "button";
 		screen.setAttribute("aria-label", "블로그 검색");
@@ -1299,25 +1319,21 @@
 		input.autofocus = true;
 		form.prepend(back);
 		screen.appendChild(form);
+		if (picks.childElementCount) screen.appendChild(picks);
 		document.body.appendChild(screen);
-		/* 홈과 카테고리에서 분류 목록 하나를 펼침 영역과 검색 화면이 함께 쓴다. */
 		function showSearch() {
-			if (nav) screen.appendChild(nav);
 			screen.showModal();
-			if (nav) nav.scrollTop = 0;
+			picks.scrollTop = 0;
 			input.focus({ preventScroll: true });
 		}
-		launch.addEventListener("click", showSearch);
-		screen.addEventListener("close", function () {
-			if (!screen.open && nav && screen.contains(nav)) panel.appendChild(nav);
-		});
+		opener.addEventListener("click", showSearch);
 		screen.addEventListener("click", function (e) {
 			if (e.target === screen || back.contains(e.target)) screen.close();
 		});
 		undo.push(function () {
 			if (screen.open) screen.close();
 			screen.remove();
-			launch.removeEventListener("click", showSearch);
+			opener.removeEventListener("click", showSearch);
 		});
 	}
 
@@ -1367,7 +1383,7 @@
 			}
 		}
 		function escape(e) {
-			if (!panel.hidden && panel.contains(nav) && e.key === "Escape") { e.preventDefault(); toggle(false); }
+			if (!panel.hidden && e.key === "Escape" && !document.querySelector(".m-search-screen[open]")) { e.preventDefault(); toggle(false); }
 		}
 		function control(button) {
 			button.type = "button";
@@ -1380,7 +1396,13 @@
 		document.addEventListener("keydown", escape);
 
 		panel.id = "m-cat";
-		if (!launch) panel.appendChild(makeSearch());
+		if (reading && window.HTMLDialogElement) {
+			var search = el("button", "m-find m-search-link", "검색");
+			search.type = "button";
+			search.setAttribute("aria-haspopup", "dialog");
+			search.appendChild(header.querySelector(".m-search-open svg").cloneNode(true));
+			panel.appendChild(search);
+		} else if (!launch) panel.appendChild(makeSearch());
 		panel.appendChild(nav);
 		row.classList.add("m-head");
 		if (!head) content.appendChild(row);
