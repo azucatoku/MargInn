@@ -4775,7 +4775,59 @@ body .comment-form .submit button:focus {
 	#tt-body-page #header .blog-title a { color:#fff }
 	#tt-body-page #header .blog-title a:focus-visible { outline:1px solid white; outline-offset:4px }
 	#tt-body-page #header .profile button { border-color:transparent }
-	#tt-body-page #header .util .search { border-radius:50% }
+	/* 글 표지에서는 선 돋보기와 밑줄을 쓴다. 오른쪽 프로필은 제자리에 둔다. */
+	#tt-body-page #header .util .search {
+		width: 32px;
+		background: transparent;
+		border-radius: 0;
+		color: #fff;
+		transition: width var(--marginn-move);
+	}
+	#tt-body-page #header .util .search:before { content: none }
+	#tt-body-page #header .util .search:is(:hover,:focus-within) { width: min(260px,32vw) }
+	#tt-body-page #header .util .search input {
+		display: block;
+		width: 100%;
+		padding: 0 2px 0 38px;
+		background: none;
+		border: 0;
+		border-bottom: 1px solid rgb(255 255 255 / .72);
+		border-radius: 0;
+		color: inherit;
+		font: 16px/1.4 "Arita Dotum",sans-serif;
+		opacity: 0;
+		transition: opacity var(--marginn-move);
+	}
+	#tt-body-page #header .util .search input::placeholder { color: rgb(255 255 255 / .85) }
+	#tt-body-page #header .util .search:is(:hover,:focus-within) input { opacity: 1 }
+	#tt-body-page #header .util .search input:focus { border-bottom-color: #fff }
+	#tt-body-page #header .util .search button {
+		inset: 0 auto auto 0;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: inherit;
+	}
+	#tt-body-page #header .util .search button:focus-visible { outline-color: #fff }
+	#tt-body-page #header .util .search input:placeholder-shown + button { pointer-events: none }
+	#tt-body-page #header .util .search button:before,
+	#tt-body-page #header .util .search button:after {
+		content: "";
+		position: absolute;
+	}
+	#tt-body-page #header .util .search button:before {
+		top: 6px; left: 5px; width: 15px; height: 15px;
+		border: 1.5px solid currentColor; border-radius: 50%;
+	}
+	#tt-body-page #header .util .search button:after {
+		top: 22px; left: 18px; width: 8px; height: 1.5px;
+		background: currentColor; transform: rotate(45deg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		#tt-body-page #header .util .search, #tt-body-page #header .util .search input { transition: none }
+	}
 	#tt-body-page .post-cover {
 		display:grid; align-items:center; height:auto; top:0;
 		min-height:calc(300px / var(--skin-scale));
@@ -4926,19 +4978,30 @@ body .comment-form .submit button:focus {
 	}
 	#tt-body-page .post-cover .meta { margin-top:12px }
 	.m-reading #tt-body-page #header {
-		transition: transform .18s ease, background-color .6s ease, border-color .6s ease;
+		transition: transform .18s ease, border-color .6s ease;
 	}
-	/* 블로그 이름 칸에도 흰 바탕이 따로 깔려 있다. 머리말과 함께 걷는다 */
-	.m-reading #tt-body-page #header .blog-title {
-		transition: background-color .6s ease;
+	/* 표지가 있는 글만 흰 바탕을 따로 둔다. 맨 위로 돌아오면 아래부터 걷히고 끝에는 완전히 투명하다. */
+	.m-reading #tt-body-page:has(#content .post-cover) #header,
+	.m-reading #tt-body-page:has(#content .post-cover) #header .blog-title {
+		background-color: transparent;
+	}
+	.m-reading #tt-body-page:has(#content .post-cover) #header:after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background: linear-gradient(#fff 33.333%, transparent 66.667%) top / 100% 300% no-repeat;
+		transition: background-position .6s ease-in-out;
+	}
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top:after {
+		background-position: bottom;
 	}
 	.m-reading #tt-body-page #header .blog-title a,
 	.m-reading #tt-body-page #header .m-go {
 		transition: color .6s ease;
 	}
-	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top,
-	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top .blog-title {
-		background-color: transparent;
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top {
 		border-bottom-color: transparent;
 	}
 	/* 밝은 그림 위에서도 블로그 이름이 읽히게 머리말 뒤를 살짝 어둡게 한다. 흰 바탕일 때는 보이지 않는다 */
@@ -5006,7 +5069,7 @@ body .comment-form .submit button:focus {
 @media (prefers-reduced-motion: reduce) {
 	#gateway *, #gateway *:before, #gateway *:after,
 	.sidebar .profile-links a, .sidebar .profile-links a:before,
-	.m-reading #tt-body-page #header, .m-reading #tt-body-page #header:before, .m-reading #tt-body-page #header .blog-title,
+	.m-reading #tt-body-page #header, .m-reading #tt-body-page #header:before, .m-reading #tt-body-page #header:after,
 	.m-reading #tt-body-page #header .blog-title a, .m-reading #tt-body-page #header .m-go {
 		transition: none !important;
 		animation: none !important;
