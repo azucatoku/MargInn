@@ -75,7 +75,10 @@
 	if (document.body.id === "tt-body-page" && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
 		document.documentElement.classList.add("m-reading");
 	}
-	function mark() { header.classList.toggle("m-top", window.scrollY <= 32); }
+	function mark() {
+		var y = Math.max(0, window.scrollY);
+		header.classList.toggle("m-top", y <= 32 || (y < 52 && header.classList.contains("m-start")));
+	}
 	window.addEventListener("scroll", mark, { passive: true });
 	mark();
 })();
@@ -1256,6 +1259,58 @@
 		return e;
 	}
 
+	function makeSearch() {
+		var form = el("form", "m-find"), input = el("input"), submit = el("button");
+		form.setAttribute("role", "search");
+		input.type = "search";
+		input.required = true;
+		input.placeholder = "검색";
+		input.setAttribute("aria-label", "블로그 검색");
+		submit.type = "submit";
+		submit.setAttribute("aria-label", "검색");
+		submit.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1"><circle cx="8.5" cy="8.5" r="6.5"/><path d="M13 13l5 5"/></svg>';
+		form.appendChild(input);
+		form.appendChild(submit);
+		form.addEventListener("submit", function (e) {
+			e.preventDefault();
+			var query = input.value.trim();
+			if (query) location.href = "/search/" + encodeURIComponent(query);
+		});
+		return form;
+	}
+
+	function buildHomeSearch() {
+		var old = document.querySelector("#tt-body-index #header .util .search");
+		if (!old || !window.HTMLDialogElement) return;
+		var screen = el("dialog", "m-search-screen"), form = makeSearch(),
+			input = form.querySelector("input"), launch = form.querySelector("button").cloneNode(true),
+			back = el("button", "m-search-back");
+		launch.type = back.type = "button";
+		launch.className = "m-search-open";
+		launch.setAttribute("aria-label", "검색 열기");
+		launch.setAttribute("aria-haspopup", "dialog");
+		screen.setAttribute("aria-label", "블로그 검색");
+		back.setAttribute("aria-label", "검색 닫기");
+		back.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 3l-7 7 7 7M2 10h16"/></svg>';
+		input.autofocus = true;
+		form.prepend(back);
+		screen.appendChild(form);
+		document.body.appendChild(screen);
+		old.replaceWith(launch);
+		launch.addEventListener("click", function () {
+			screen.showModal();
+			input.focus({ preventScroll: true });
+		});
+		screen.addEventListener("click", function (e) {
+			if (e.target === screen || back.contains(e.target)) screen.close();
+		});
+		undo.push(function () {
+			if (screen.open) screen.close();
+			screen.remove();
+			launch.replaceWith(old);
+		});
+	}
+
 	function buildCat() {
 		var nav = document.querySelector("#aside nav.category"), content = document.getElementById("content");
 		if (!nav || !content) return;
@@ -1265,7 +1320,7 @@
 			}),
 			title = head && head.querySelector("h1, h2"), row = head || el("div", "m-row"),
 			btn = el("button", "m-go"), panel = el("div", "m-cat"),
-			form = el("form", "m-find"), input = el("input"), submit = el("button"),
+			form = makeSearch(),
 			home = { parent: nav.parentNode, next: nav.nextSibling },
 			fresh = !!nav.querySelector('img[alt="N"]'), end, opener,
 			root = document.documentElement, last = window.scrollY, rise = 0, behind = [];
@@ -1274,7 +1329,11 @@
 		function scroll() {
 			var y = Math.max(0, window.scrollY);
 			rise = y < last ? rise + last - y : 0;
-			if (!panel.hidden || y <= 32 || rise >= 48) header.classList.remove("m-away");
+			/* 맨 위에서 내려갈 때는 머리말이 표지에 붙어 있다. 위로 되돌아갈 때부터 고정한다. */
+			if (y === 0) header.classList.add("m-start");
+			else if (rise && last >= 52) header.classList.remove("m-start");
+			var onCover = header.classList.contains("m-start") && y < 52;
+			if (!panel.hidden || onCover || y <= 32 || rise >= 48) header.classList.remove("m-away");
 			else if (y > last) header.classList.add("m-away");
 			last = y;
 		}
@@ -1310,21 +1369,6 @@
 		if (fresh) btn.appendChild(el("span", "m-dot"));
 		document.addEventListener("keydown", escape);
 
-		form.setAttribute("role", "search");
-		input.type = "search";
-		input.required = true;
-		input.placeholder = "검색";
-		input.setAttribute("aria-label", "블로그 검색");
-		submit.type = "submit";
-		submit.setAttribute("aria-label", "검색");
-		submit.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1"><circle cx="8.5" cy="8.5" r="6.5"/><path d="M13 13l5 5"/></svg>';
-		form.appendChild(input);
-		form.appendChild(submit);
-		form.addEventListener("submit", function (e) {
-			e.preventDefault();
-			var query = input.value.trim();
-			if (query) location.href = "/search/" + encodeURIComponent(query);
-		});
 		panel.id = "m-cat";
 		panel.appendChild(form);
 		panel.appendChild(nav);
@@ -1338,6 +1382,7 @@
 			end = el("button", "m-end", "분류 전체보기");
 			control(end);
 			row.appendChild(end);
+			header.classList.toggle("m-start", last < 52);
 			window.addEventListener("scroll", scroll, { passive: true });
 		} else {
 			row.insertBefore(btn, title ? title.nextSibling : null);
@@ -1349,7 +1394,7 @@
 			if (reading) {
 				window.removeEventListener("scroll", scroll);
 				root.classList.remove("m-reading", "m-browsing");
-				header.classList.remove("m-away");
+				header.classList.remove("m-away", "m-start");
 				if (!panel.hidden) behind.forEach(function (item) { item.inert = false; });
 			}
 			home.parent.insertBefore(nav, home.next);
@@ -1403,7 +1448,7 @@
 
 	function on() {
 		var entry = document.querySelector("#tt-body-page #content .entry-content");
-		if (!built) { built = true; buildCat(); }
+		if (!built) { built = true; buildCat(); buildHomeSearch(); }
 		if (entry && !frames.length) wrapTables(entry);
 		count();
 		subscribe();

@@ -4108,7 +4108,7 @@ body .comment-form .submit button:focus {
 
 	/* 3. 홈 표지: 첫 화면은 안내판이 아니라 표지다. 면 하나, 이름 하나, 할 일 하나(구독).
 	      면은 추천 글 표지와 같은 갈회색 띠다(오른쪽 아래로 주황이 번진다). 홈과 글의 표지가 같은 면이라 어느 화면으로 들어와도 같은 블로그로 읽힌다.
-	      도구(검색, 프로필 사진)는 오른쪽 위 구석의 동그라미 둘. 배너는 모바일에서 쓰지 않는다 */
+	      오른쪽 위에는 선 돋보기와 프로필 사진을 둔다. 배너는 모바일에서 쓰지 않는다 */
 	#tt-body-index .main-slider {
 		display: none;
 	}
@@ -4121,7 +4121,7 @@ body .comment-form .submit button:focus {
 	}
 	#tt-body-index #header h1,
 	#tt-body-index #header .blog-title {
-		padding: 88px 24px 0;
+		padding: 84px 24px 4px;
 		background-color: transparent;
 		font-size: 40px;
 		line-height: 1.1;
@@ -4137,17 +4137,47 @@ body .comment-form .submit button:focus {
 		height: auto;
 		color: #fff;
 	}
-	#tt-body-index #header .util {
-		padding: 20px 68px 0 24px;
+	/* 검색을 열면 프로필을 포함한 홈 전체를 흰색으로 덮는다. 분류와 같은 검색 줄을 쓴다. */
+	#tt-body-index #header .util { padding: 14px 62px 0 18px }
+	#tt-body-index #header .m-search-open {
+		position: relative;
+		z-index: 20;
+		float: right;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #fff;
 	}
-	/* 검색 동그라미: Book Club의 검색 칸은 네모난 흰 바탕을 깔고 있다. 띠 위에서는 동그라미만 보이게 한다 */
-	#tt-body-index #header .util .search {
-		border-radius: 16px;
-		background-color: transparent;
+	#tt-body-index #header .m-search-open svg { width: 22px; height: 22px }
+	html:has(.m-search-screen[open]) { overflow: hidden }
+	.m-search-screen {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		height: 100dvh;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: max(7px,env(safe-area-inset-top)) 24px 0;
+		box-sizing: border-box;
+		border: 0;
+		background: #fff;
+		color: var(--marginn-text);
+		overscroll-behavior: contain;
 	}
-	#tt-body-index #header .util .search.on,
-	#tt-body-index #header .util .search:focus-within {
-		background-color: #fff;
+	.m-search-screen::backdrop { background: transparent }
+	.m-search-screen .m-find .m-search-back { margin: 0 0 0 -12px }
+	.m-search-screen .m-find input:focus { outline: none }
+	.m-search-screen .m-find:focus-within { border-bottom-color: var(--marginn-control) }
+	@media (prefers-reduced-motion: no-preference) {
+		.m-search-screen { opacity: 0; transition: opacity .18s ease, display .18s allow-discrete, overlay .18s allow-discrete }
+		.m-search-screen[open] { opacity: 1 }
+		@starting-style { .m-search-screen[open] { opacity: 0 } }
 	}
 	/* 구독자 수(왼쪽)와 구독하기(오른쪽)를 한 줄에 둔다. 아래 목록의 '전체 글 573 … — 분류'와 같은 규칙이다:
 	   왼쪽은 무엇이 얼마나 있는지, 오른쪽은 누를 것 */
@@ -4698,7 +4728,8 @@ body .comment-form .submit button:focus {
 	@media (max-height: 700px) {
 		#tt-body-index #header h1,
 		#tt-body-index #header .blog-title {
-			padding-top: 64px;
+			padding-top: 59px;
+			padding-bottom: 5px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -4986,6 +5017,9 @@ body .comment-form .submit button:focus {
 	.m-reading #tt-body-page #header {
 		transition: transform .18s ease, border-color .6s ease;
 	}
+	/* 처음 내릴 때는 표지와 함께 스크롤한다. 화면 밖에서 고정 머리말로 바꿀 때는 이동 효과를 생략한다. */
+	.m-reading #tt-body-page #header.m-start { transition: border-color .6s ease }
+	html.m-reading:not(.m-browsing) #tt-body-page #header.m-start:not(.m-away) { position: absolute }
 	/* 표지가 있는 글만 흰 바탕을 따로 둔다. 맨 위로 돌아오면 아래부터 걷히고 끝에는 완전히 투명하다. */
 	.m-reading #tt-body-page:has(#content .post-cover) #header,
 	.m-reading #tt-body-page:has(#content .post-cover) #header .blog-title {
