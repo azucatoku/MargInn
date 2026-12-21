@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skin>
+  <information>
+    <name>MargInn</name>
+    <version>1.0</version>
+    <description>긴 글을 위한 반응형 스킨입니다. PC에서는 여백에 목차를 두고 휴대전화에서는 읽는 방향에 따라 머리말을 접습니다.</description>
+    <license>Book Club © TISTORY (MIT License). 원본 라이선스 전문은 style.css에 있습니다.</license>
+  </information>
+  <author>
+    <name>azunyaa</name>
+    <homepage>https://azunyaa.tistory.com/pages/MargInn</homepage>
+    <email></email>
+  </author>
+  <default>
+    <recentEntries>5</recentEntries>
+    <recentComments>5</recentComments>
+    <recentTrackbacks>5</recentTrackbacks>
+    <itemsOnGuestbook>10</itemsOnGuestbook>
+    <tagsInCloud>30</tagsInCloud>
+    <sortInCloud>3</sortInCloud>
+    <expandComment>1</expandComment>
+    <expandTrackback>0</expandTrackback>
+    <lengthOfRecentNotice>50</lengthOfRecentNotice>
+    <lengthOfRecentEntry>80</lengthOfRecentEntry>
+    <lengthOfRecentComment>40</lengthOfRecentComment>
+    <lengthOfRecentTrackback>30</lengthOfRecentTrackback>
+    <lengthOfLink>30</lengthOfLink>
+    <entriesOnPage>10</entriesOnPage>
+    <entriesOnList>10</entriesOnList>
+    <showListOnCategory>1</showListOnCategory>
+    <showListOnArchive>1</showListOnArchive>
+    <showListLock>1</showListLock>
+    <tree>
+      <color>333333</color>
+      <bgColor>ffffff</bgColor>
+      <activeColor>333333</activeColor>
+      <activeBgColor>eeeeee</activeBgColor>
+      <labelLength>27</labelLength>
+      <showValue>1</showValue>
+    </tree>
+    <contentWidth>695</contentWidth>
+  </default>
+  <cover>
+    <item>
+      <name>cover-thumbnail-1</name>
+      <label>세로 사진</label>
+      <description>세로 사진 아래에 제목과 날짜를 표시합니다.</description>
+    </item>
+    <item>
+      <name>cover-thumbnail-2</name>
+      <label>사진과 요약</label>
+      <description>사진 옆에 제목과 본문 일부를 표시합니다.</description>
+    </item>
+    <item>
+      <name>cover-thumbnail-3</name>
+      <label>세로 사진 슬라이드</label>
+      <description>세로 사진을 옆으로 넘겨 봅니다.</description>
+    </item>
+    <item>
+      <name>cover-thumbnail-4</name>
+      <label>가로 사진 슬라이드</label>
+      <description>가로 사진과 글 요약을 옆으로 넘겨 봅니다.</description>
+    </item>
+    <item>
+      <name>cover-list</name>
+      <label>글 목록</label>
+      <description>제목과 본문 일부를 목록으로 표시합니다.</description>
+    </item>
+    <item>
+      <name>cover-event</name>
+      <label>배너</label>
+      <description>이미지에 링크를 연결합니다.</description>
+    </item>
+  </cover>
+  <variables>
+    <variablegroup name="디자인">
+      <variable>
+        <name>point-color</name>
+        <label>포인트컬러</label>
+        <type>COLOR</type>
+        <default>#fe7433</default>
+      </variable>
+      <variable>
+        <name>logo</name>
+        <label>블로그 로고</label>
+        <type>IMAGE</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>layout-aside</name>
+        <label>사이드바 위치</label>
+        <type>SELECT</type>
+        <option><![CDATA[
+          [
+            {"name":"layout-aside-right","label":"오른쪽","value":"layout-aside-right"},
+            {"name":"layout-aside-left","label":"왼쪽","value":"layout-aside-left"}
+          ]
+        ]]></option>
+        <default>layout-aside-right</default>
+      </variable>
+      <variable>
+        <name>list-type</name>
+        <label>글 목록</label>
+        <type>SELECT</type>
+        <option><![CDATA[
+          [
+            {"name":"list-type-thumbnail","label":"섬네일과 요약","value":"list-type-thumbnail"},
+            {"name":"list-type-text","label":"텍스트","value":"list-type-text"},
+            {"name":"list-type-vertical","label":"세로 사진","value":"list-type-vertical"}
+          ]
+        ]]></option>
+        <default>list-type-thumbnail</default>
+      </variable>
+      <variable>
+        <name>view-more</name>
+        <label>다음 글 목록</label>
+        <type>SELECT</type>
+        <option><![CDATA[
+          [
+            {"name":"paging-number","label":"페이지 번호","value":"paging-number"},
+            {"name":"paging-view-more","label":"더보기 버튼","value":"paging-view-more"}
+          ]
+        ]]></option>
+        <default>paging-number</default>
+      </variable>
+    </variablegroup>
+    <variablegroup name="소셜 링크">
+      <variable>
+        <name>facebook-link</name>
+        <label>페이스북 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>instagram-link</name>
+        <label>인스타그램 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>twitter-link</name>
+        <label>X (트위터) 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>youtube-link</name>
+        <label>유튜브 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+    </variablegroup>
+    <variablegroup name="하단 링크">
+      <variable>
+        <name>order-link-1-title</name>
+        <label>링크 1 이름</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-1-url</name>
+        <label>링크 1 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-2-title</name>
+        <label>링크 2 이름</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-2-url</name>
+        <label>링크 2 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-3-title</name>
+        <label>링크 3 이름</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-3-url</name>
+        <label>링크 3 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-4-title</name>
+        <label>링크 4 이름</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>order-link-4-url</name>
+        <label>링크 4 주소</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+    </variablegroup>
+    <variablegroup name="하단 문구">
+      <variable>
+        <name>footer-text-1</name>
+        <label>안내 문구</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+      <variable>
+        <name>footer-text-2</name>
+        <label>저작권 표기</label>
+        <type>STRING</type>
+        <default></default>
+      </variable>
+    </variablegroup>
+  </variables>
+</skin>

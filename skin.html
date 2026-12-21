@@ -1,0 +1,1430 @@
+<!doctype html> 
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[##_page_title_##]</title>
+<link rel="stylesheet" href="./style.css">
+<script src="https://t1.daumcdn.net/tistory_admin/lib/jquery/jquery-1.12.4.min.js"></script>
+<style type="text/css">
+<s_if_var_point-color>
+/* 스킨 편집의 포인트컬러 한 곳에서 강조색과 표지를 함께 바꾼다. */
+:root { --marginn-accent: [##_var_point-color_##]; }
+</s_if_var_point-color>
+</style>
+</head>
+<body id="[##_body_id_##]" class="<s_if_var_layout-aside>[##_var_layout-aside_##]</s_if_var_layout-aside><s_if_var_list-type> [##_var_list-type_##]</s_if_var_list-type><s_if_var_view-more> [##_var_view-more_##]</s_if_var_view-more>">
+<s_t3>
+<div id="acc-nav">
+	<a href="#content">본문 바로가기</a>
+</div>
+<div id="wrap">
+	<header id="header">
+		<div class="inner">
+			<!-- 블로그 이름: 글·분류 화면에서는 제목 태그가 아닌 로고 링크로 둔다.
+			     홈(tt-body-index)에서만 문서 끝의 스크립트가 h1으로 바꾼다. 모양은 .blog-title 클래스로 정한다. -->
+			<p class="blog-title">
+				<a href="[##_blog_link_##]">
+					<s_if_var_logo>
+						<img src="[##_var_logo_##]" alt="[##_title_##]">
+					</s_if_var_logo>
+					<s_not_var_logo>
+						[##_title_##]
+					</s_not_var_logo>
+				</a>
+			</p>
+			<div class="util">
+				<div class="search">
+					<s_search>
+						<input type="text" name="[##_search_name_##]" value="[##_search_text_##]" placeholder="검색내용을 입력하세요." aria-label="블로그 검색어" onkeypress="if (event.keyCode == 13) { [##_search_onclick_submit_##] }">
+						<button type="submit" onclick="[##_search_onclick_submit_##]">검색</button>
+					</s_search>
+				</div>
+				<div class="profile">
+					<button type="button" aria-label="블로그 관리 메뉴">[##_blog_image_##]</button>
+					<nav>
+						<ul>
+							<li><a href="[##_owner_url_##]">관리</a></li>
+							<li><a href="[##_owner_url_##]/entry/post">글쓰기</a></li>
+							<li class="login"><a href="#">로그인</a></li>
+							<li class="logout"><a href="#">로그아웃</a></li>
+						</ul>
+					</nav>
+				</div>
+				<button type="button" class="menu"><span>메뉴</span></button>
+			</div>
+			<!-- [모바일] 홈 표지의 프로필 사진·구독자 수·구독하기. hidden이라 PC에서는 그려지지 않고, style.css 끝의 모바일 블록(767px 이하)만 보이게 한다.
+			     구독자 수는 문서 끝의 모바일 스크립트가 채운다. 끄려면 이 div를 지운다 -->
+			<div class="m-profile" hidden>
+			<a class="m-avatar" href="[##_blog_link_##]" aria-label="홈">[##_blog_image_##]</a>
+				<p class="m-count"></p>
+				<button type="button" class="m-subscribe">구독하기</button>
+			</div>
+			<nav id="gnb">
+				[##_blog_menu_##]
+			</nav>
+		</div>
+	</header>
+<!-- [휴대전화 글 화면의 머리말]
+     화면이 맨 위(32px 안)에 있을 때 머리말에 m-top을 붙인다. 그때 style.css가 머리말의 흰 바탕을 걷어 표지가 화면 위 끝까지 이어지게 한다.
+     글을 읽다가 위로 돌아가 머리말이 다시 나올 때는 흰 바탕이고, 맨 위에 닿으면 바탕이 천천히 걷힌다. PC에서는 아무 일도 하지 않는다 -->
+<script>
+(function () {
+	var header = document.getElementById("header");
+	/* 분류 목록을 기다리지 않고 첫 화면부터 머리말과 표지 높이를 잡는다. */
+	if (document.body.id === "tt-body-page" && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
+		document.documentElement.classList.add("m-reading");
+	}
+	function mark() { header.classList.toggle("m-top", window.scrollY <= 32); }
+	window.addEventListener("scroll", mark, { passive: true });
+	mark();
+})();
+</script>
+	<section id="container">
+<section id="gateway" aria-label="블로그 검색">
+	<div class="gateway-inner">
+		<form role="search" action="/search" class="marginn-search">
+			<h2><label for="marginn-query">어떤 글을 찾으세요?</label></h2>
+			<div><input id="marginn-query" type="search" placeholder="검색어를 입력하세요" required>
+				<button type="submit">검색</button></div>
+		</form>
+		<div class="marginn-latest" hidden><span>최근 글</span><a></a></div>
+	</div>
+	<script>
+	(function () {
+		var gate = document.currentScript.parentElement;
+		if (document.body.id !== "tt-body-index") { gate.remove(); return; }
+		var form = gate.querySelector("form"), input = form.querySelector("input");
+		form.addEventListener("submit", function (event) {
+			event.preventDefault();
+			var term = input.value.trim();
+			if (!term) { input.focus(); return; }
+			location.href = "/search/" + encodeURIComponent(term);
+		});
+		document.addEventListener("DOMContentLoaded", function () {
+			var source = document.querySelector("#recent li a") || document.querySelector("#content .post-item a");
+			var title = source && source.querySelector(".title");
+			if (!title || !title.textContent.trim()) return;
+			var link = gate.querySelector(".marginn-latest a");
+			link.href = source.href;
+			link.textContent = title.textContent.trim();
+			link.parentElement.hidden = false;
+		});
+	})();
+	</script>
+</section>
+		<div class="content-wrap">
+			<article id="content">
+				
+				[##_revenue_list_upper_##]
+
+				<s_cover_group>
+					<s_cover_rep>
+
+						<s_cover name='cover-thumbnail-1'>
+							<div class="cover-thumbnail-1">
+								<h2>[##_cover_title_##]</h2>
+								<ul>
+									<s_cover_item>
+										<li>
+											<a href="[##_cover_item_url_##]">
+												<figure>
+													<s_cover_item_thumbnail>
+														<img src="//i1.daumcdn.net/thumb/C230x300/?fname=[##_cover_item_thumbnail_##]" alt="">
+													</s_cover_item_thumbnail>
+												</figure>
+												<span class="title">[##_cover_item_title_##]</span>
+												<s_cover_item_article_info>
+													<span class="date">[##_cover_item_simple_date_##]</span>
+												</s_cover_item_article_info>
+											</a>
+										</li>
+									</s_cover_item>
+								</ul>
+								<s_cover_url>
+									<a href="[##_cover_url_##]" class="more">more</a>
+								</s_cover_url>
+							</div>
+						</s_cover>
+
+						<s_cover name='cover-thumbnail-2'>
+							<div class="cover-thumbnail-2">
+								<h2>[##_cover_title_##]</h2>
+								<ul>
+									<s_cover_item>
+										<li>
+											<a href="[##_cover_item_url_##]">
+												<figure>
+													<s_cover_item_thumbnail>
+														<img src="//i1.daumcdn.net/thumb/C126x166/?fname=[##_cover_item_thumbnail_##]" alt="">
+													</s_cover_item_thumbnail>
+												</figure>
+												<span class="title">[##_cover_item_title_##]</span>
+												<span class="excerpt">[##_cover_item_summary_##]</span>
+												<s_cover_item_article_info>
+													<span class="meta">
+														<span class="date">[##_cover_item_simple_date_##]</span>
+													</span>
+												</s_cover_item_article_info>
+											</a>
+										</li>
+									</s_cover_item>
+								</ul>
+							</div>
+						</s_cover>
+
+						<s_cover name='cover-thumbnail-3'>
+							<div class="cover-thumbnail-3">
+								<h2>[##_cover_title_##]</h2>
+								<ul>
+									<s_cover_item>
+										<li>
+											<a href="[##_cover_item_url_##]">
+												<figure>
+													<s_cover_item_thumbnail>
+														<img src="//i1.daumcdn.net/thumb/C126x164/?fname=[##_cover_item_thumbnail_##]" alt="">
+													</s_cover_item_thumbnail>
+												</figure>
+												<span class="title">[##_cover_item_title_##]</span>
+											</a>
+										</li>
+									</s_cover_item>
+								</ul>
+							</div>
+						</s_cover>
+
+						<s_cover name='cover-thumbnail-4'>
+							<div class="cover-thumbnail-4">
+								<h2>[##_cover_title_##]</h2>
+								<ul>
+									<s_cover_item>
+										<li>
+											<a href="[##_cover_item_url_##]">
+												<figure>
+													<s_cover_item_thumbnail>
+														<img src="//i1.daumcdn.net/thumb/C230x140/?fname=[##_cover_item_thumbnail_##]" alt="">
+													</s_cover_item_thumbnail>
+												</figure>
+												<span class="title">[##_cover_item_title_##]</span>
+												<s_cover_item_article_info>
+													<span class="title">[##_cover_item_title_##]</span>
+													<span class="excerpt">[##_cover_item_summary_##]</span>
+													<span class="meta">
+														<span class="comment">댓글 [##_cover_item_comment_count_##]</span>
+														<span class="date">[##_cover_item_simple_date_##]</span>
+													</span>
+												</s_cover_item_article_info>
+											</a>
+										</li>
+									</s_cover_item>
+								</ul>
+							</div>
+						</s_cover>
+
+						<s_cover name='cover-list'>
+							<div class="cover-list">
+								<h2>[##_cover_title_##]</h2>
+								<ul>
+									<s_cover_item>
+										<li>
+											<a href="[##_cover_item_url_##]">
+                                                <span class="title">[##_cover_item_title_##]</span>
+                                                <span class="excerpt">[##_cover_item_summary_##]</span>
+												<s_cover_item_article_info>
+													<span class="date">[##_cover_item_simple_date_##]</span>
+												</s_cover_item_article_info>
+											</a>
+										</li>
+									</s_cover_item>
+								</ul>
+							</div>
+						</s_cover>
+
+						<s_cover name='cover-event'>
+							<div class="cover-event">
+								<h2>[##_cover_title_##]</h2>
+								<ul>
+									<s_cover_item>
+										<li>
+											<a href="[##_cover_item_url_##]" <s_cover_item_thumbnail> style="background-image:url(//i1.daumcdn.net/thumb/C360x120/?fname=[##_cover_item_thumbnail_##])"</s_cover_item_thumbnail>>
+												<s_cover_item_article_info>
+													<span class="title">[##_cover_item_title_##]</span>
+													<span class="more">more</span>
+												</s_cover_item_article_info>
+											</a>
+										</li>
+									</s_cover_item>
+								</ul>
+							</div>
+						</s_cover>
+
+					</s_cover_rep>
+				</s_cover_group>
+
+				<s_page_rep>
+					<div class="post-cover">
+						<div class="inner">
+							<h1>[##_article_rep_title_##]</h1>
+							<span class="meta">
+								<span class="author">by [##_article_rep_author_##]</span>
+								<span class="date">[##_article_rep_simple_date_##]</span>
+							</span>
+						</div>
+					</div>
+					<div class="entry-content">
+						[##_article_rep_desc_##]
+					</div>
+				</s_page_rep>
+
+				<s_notice_rep>
+					<div class="post-cover notice"<s_notice_rep_thumbnail> style="background-image: url([##_notice_rep_thumbnail_raw_url_##]);"</s_notice_rep_thumbnail>>
+						<div class="inner">
+							<h1><a href="[##_notice_rep_link_##]">[##_notice_rep_title_##]</a></h1>
+							<span class="meta">
+								<span class="date">[##_notice_rep_simple_date_##]</span>
+							</span>
+						</div>
+					</div>
+					<div class="entry-content">
+						[##_notice_rep_desc_##]
+					</div>
+				</s_notice_rep>
+
+				<s_list>
+					<!-- 대표 글은 featured-track 안에 직접 넣거나 비워 두면 인기 글에서 가져온다. -->
+					<section class="featured-posts" hidden aria-labelledby="featured-title">
+						<div class="post-header">
+							<h2 id="featured-title"><span>대표 글</span><em></em></h2>
+						</div>
+						<div class="featured-viewport">
+							<ul class="featured-track" id="featured-track">
+								<!-- 여기에 대표 글 링크를 넣는다. README의 예시 참고. -->
+							</ul>
+							<button type="button" class="prev" aria-controls="featured-track">이전 대표 글</button>
+							<button type="button" class="next" aria-controls="featured-track">다음 대표 글</button>
+						</div>
+						<script>
+						(function () {
+							/* 대표 글: 화살표로 한 칸씩, 6초마다 자동으로 다음 칸(끝에서는 처음으로).
+							   마우스를 올렸거나, 키보드 초점이 안에 있거나, 멈춤 단추를 눌렀거나, 화면 밖이면 넘기지 않는다. */
+							var w = document.currentScript.parentNode;
+							/* 홈이 아니면(분류·검색·태그 목록) 영역을 지우고 끝낸다. 그림은 loading="lazy"라 내려받지 않는다. */
+							if (document.body.id !== "tt-body-index") {
+								w.parentNode.removeChild(w);
+								return;
+							}
+						var track = w.querySelector(".featured-track");
+						w.hidden = true;
+						document.addEventListener("DOMContentLoaded", function () {
+							/* 직접 고른 글이 없으면 사이드바 인기 글을 쓴다. */
+							if (!track.children.length) {
+								var popular = document.querySelectorAll("#popular li a");
+								Array.prototype.slice.call(popular, 0, 5).forEach(function (source) {
+									var title = source.querySelector(".title"), image = source.querySelector("img");
+									if (!title || !title.textContent.trim()) return;
+									var li = document.createElement("li"), link = document.createElement("a");
+									link.className = "featured-thum";
+									link.href = source.href;
+									link.textContent = title.textContent.trim();
+									if (image) link.dataset.image = image.src.replace("/C58x58.", "/C480x480.");
+									li.appendChild(link);
+									track.appendChild(li);
+								});
+							}
+							if (!track.children.length) return;
+							track.querySelectorAll("a").forEach(function (link) {
+								var title = document.createElement("span");
+								title.className = "featured-title";
+								title.hidden = true;
+								title.textContent = link.textContent.trim();
+								link.setAttribute("aria-label", title.textContent);
+								link.className = "featured-thum";
+								link.textContent = "";
+								link.appendChild(title);
+								if (!link.dataset.image) { link.classList.add("no-image"); return; }
+								var img = new Image();
+								img.alt = "";
+								img.loading = "lazy";
+								img.onerror = function () { img.remove(); link.classList.add("no-image"); };
+								img.src = link.dataset.image;
+								link.prepend(img);
+							});
+							w.hidden = false;
+							var v = w.querySelector(".featured-viewport"), t = w.querySelector(".featured-track"), head = w.querySelector(".post-header"),
+								items = t.children, n = items.length, dots = [], cur = 0, hover = false, focus = false, stopped = false, timer = null, settle = null, i,
+								calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+							/* 한 칸 폭은 이웃한 두 칸의 위치 차이로 잰다(간격을 CSS 한 곳에서만 정하기 위해) */
+							function step() { return n > 1 ? items[1].offsetLeft - items[0].offsetLeft : 0; }
+							function max() { return t.scrollWidth - t.clientWidth; }
+							function first() { var s = step(); return s ? Math.round(t.scrollLeft / s) : 0; }
+							function shown() { var s = step(); return s ? Math.max(1, Math.round((t.clientWidth + s - items[0].offsetWidth) / s)) : n; }
+							/* cur는 가려는 칸 번호. 부드럽게 움직이는 도중에 다시 눌러도 지금 위치가 아닌 이 번호에서 한 칸을 센다 */
+							function go(dir) {
+								var last = n - shown();
+								if (max() <= 4) return;
+								cur += dir;
+								if (cur > last) cur = 0; else if (cur < 0) cur = last;
+								t.scrollTo({ left: cur * step(), behavior: calm ? "auto" : "smooth" });
+							}
+							/* 손으로 밀었거나 창 크기가 바뀌어 스크롤이 멎으면 실제 위치로 번호를 맞춘다 */
+							function sync() { clearTimeout(settle); settle = setTimeout(function () { cur = first(); }, 200); }
+							function upd() {
+								var f = first(), c = shown();
+								w.classList.toggle("has-nav", max() > 4);
+								for (var k = 0; k < dots.length; k++) dots[k].className = (k >= f && k < f + c) ? "on" : "";
+							}
+							function visible() { var r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight); }
+							function tick() { if (!hover && !focus && !stopped && !document.hidden && visible()) go(1); }
+							function restart() { if (timer) clearInterval(timer); timer = (calm || stopped) ? null : setInterval(tick, 6000); }
+							/* 제목줄 오른쪽: 멈춤 단추 + 위치 점(대표 글 수만큼, 지금 보이는 칸만 주황) */
+							var box = document.createElement("p"), toggle = document.createElement("button"), dotBox = document.createElement("span");
+							box.className = "featured-dots";
+							dotBox.setAttribute("aria-hidden", "true");
+							for (i = 0; i < n; i++) dots.push(dotBox.appendChild(document.createElement("span")));
+							toggle.type = "button";
+							toggle.className = "featured-toggle";
+							function label() {
+								toggle.setAttribute("aria-label", stopped ? "대표 글 자동 넘김 다시 시작" : "대표 글 자동 넘김 멈춤");
+								toggle.title = stopped ? "자동 넘김 다시 시작" : "자동 넘김 멈춤";
+								toggle.classList.toggle("is-stopped", stopped);
+							}
+							toggle.onclick = function () { stopped = !stopped; label(); restart(); };
+							label();
+							if (!calm) box.appendChild(toggle);
+							box.appendChild(dotBox);
+							head.appendChild(box);
+							head.querySelector("em").textContent = n; /* 개수 숫자를 실제 칸 수에 맞춤 */
+							w.querySelector(".prev").onclick = function () { go(-1); restart(); };
+							w.querySelector(".next").onclick = function () { go(1); restart(); };
+							v.addEventListener("mouseenter", function () { hover = true; });
+							v.addEventListener("mouseleave", function () { hover = false; });
+							/* 초점은 섬네일 줄(링크·화살표) 안에 있을 때만 멈춤으로 본다. 멈춤 단추에 초점이 남아도 다시 시작은 바로 된다 */
+							v.addEventListener("focusin", function () { focus = true; });
+							v.addEventListener("focusout", function () { focus = false; });
+							t.addEventListener("scroll", function () { upd(); sync(); });
+							window.addEventListener("resize", function () { upd(); sync(); });
+							window.addEventListener("load", upd);
+							upd();
+							restart();
+							});
+						})();
+						</script>
+					</section>
+
+					<div class="post-header">
+						<h1><span>[##_list_conform_##]</span><em>[##_list_count_##]</em></h1>
+						<!-- [추가 4] 분류 설명: 분류 화면에서만 보인다(CSS). 설명은 블로그 관리 > 카테고리에서 쓴다. 끄려면 이 줄을 지운다 -->
+						<p class="list-desc">[##_list_description_##]</p>
+					</div>
+					<s_list_empty>
+						<div class="not-found">
+							<ul>
+								<li>입력하신 단어의 철자가 정확한지 확인해 보세요.</li>
+								<li>검색어의 단어 수를 줄이거나, 보다 일반적인 단어로 검색해 보세요.</li>
+								<li>두 단어 이상의 키워드로 검색 하신 경우, 정확하게 띄어쓰기를 한 후 검색해 보세요.</li>
+							</ul>
+							<ul class="tag">
+								<li>선택하신 태그에 해당하는 글이 없습니다.</li>
+								<li>다른 태그를 선택하시거나, 검색 기능을 활용해 보세요.</li>
+							</ul>
+							<ul class="category">
+								<li>선택하신 카테고리에 해당하는 글이 없습니다.</li>
+								<li>다른 카테고리를 선택하시거나, 검색 기능을 활용해 보세요.</li>
+							</ul>
+							<ul class="archive">
+								<li>선택하신 기간에 등록된 글이 없습니다.</li>
+							</ul>
+						</div>
+					</s_list_empty>
+				</s_list>
+
+				<s_article_protected>
+					<s_index_article_rep>
+						<div class="post-item protected">
+								<a href="[##_article_rep_link_##]">
+									<span class="thum"></span>
+									<span class="title">[##_article_rep_title_##]</span>
+									<span class="excerpt">보호되어 있는 글 입니다.</span>
+								<span class="meta">
+										<span class="date">[##_article_rep_simple_date_##]</span>
+									</span>
+								</a>
+							</div>
+					</s_index_article_rep>
+
+					<s_permalink_article_rep>
+						<div class="entry-content">
+							<form class="protected_form" onsubmit="[##_article_dissolve_##]">
+								<h2>보호되어 있는 글입니다.</h2>
+								<p>내용을 보시려면 비밀번호를 입력하세요.</p>
+								<input type="password" id="[##_article_password_##]" name="[##_article_password_##]" value="" placeholder="비밀번호" aria-label="비밀번호">
+								<button type="submit" class="btn">확인</button>
+							</form>
+						</div>
+					</s_permalink_article_rep>
+				</s_article_protected>
+
+				<div class="inner">
+					<s_article_rep>
+
+						<s_index_article_rep>
+							<div class="post-item">
+								<a href="[##_article_rep_link_##]">
+									<span class="thum">
+										<s_article_rep_thumbnail>
+											<img src="//i1.daumcdn.net/thumb/C320x320.fwebp.q85/?fname=[##_article_rep_thumbnail_raw_url_##]" width="320" height="320" loading="lazy" decoding="async" alt="">
+										</s_article_rep_thumbnail>
+									</span>
+									<span class="title">[##_article_rep_title_##]</span>
+									<span class="excerpt">[##_article_rep_summary_##]</span>
+								<span class="meta">
+										<span class="date">[##_article_rep_simple_date_##]</span>
+									</span>
+								</a>
+							</div>
+						</s_index_article_rep>
+						<s_permalink_article_rep>
+							<!-- data-category: 분류 이름. 색 표지를 쓸 분류는 아래 colorCategories에서 지정한다 -->
+							<div class="post-cover" data-category="[##_article_rep_category_##]"<s_article_rep_thumbnail> style="background-image:url([##_article_rep_thumbnail_raw_url_##])"</s_article_rep_thumbnail>>
+								<div class="inner">
+									<!-- 분류 이름을 누르면 그 분류 화면으로 간다(이미 있는 분류 주소로 가는 링크. 주소를 새로 만들거나 바꾸지 않는다) -->
+									<span class="category"><a href="[##_article_rep_category_link_##]">[##_article_rep_category_##]</a></span>
+									<h1>[##_article_rep_title_##]</h1>
+									<span class="meta">
+										<span class="author">by [##_article_rep_author_##]</span>
+										<span class="date">[##_article_rep_simple_date_##]</span>
+										<s_ad_div>
+											<a href="[##_s_ad_m_link_##]">수정</a>
+											<a href="#" onclick="[##_s_ad_d_onclick_##]">삭제</a>
+										</s_ad_div>
+									</span>
+								</div>
+							</div>
+<!-- [글 표지] 모양은 style.css의 글 표지 블록.
+     대표 이미지가 있으면 그림 표지를 쓴다. 색 표지를 쓸 분류는 colorCategories에 넣는다.
+     세로 포스터는 장면이 있는 높이를 추정해 보여 준다. 그림의 픽셀을 읽지 못하면 기본 위치를 쓴다. -->
+<script>
+(function () {
+	var cover = document.querySelector("#tt-body-page #content .post-cover"), container = document.getElementById("container");
+	if (!cover) return;
+	var h1 = cover.querySelector("h1"), pc = window.matchMedia("(min-width: 767.01px)"),
+		found = /url\((["']?)(.*?)\1\)/.exec(cover.style.backgroundImage || ""),
+		names = ["picture", "diffused", "ambient"], i;
+	/* 연도와 월이 두 줄로 갈라지지 않도록 한다 */
+	if (h1 && !h1.children.length) h1.textContent = h1.textContent.replace(/(\d{4}년) (?=\d+월)/g, "$1\u00a0");
+
+	/* 원본을 건드리지 않고 세로 그림에서 표지에 담을 높이만 추정한다 */
+	function sceneFocus(image) {
+		var canvas = document.createElement("canvas"), w = canvas.width = 96,
+			h = canvas.height = Math.min(240, Math.round(w * image.naturalHeight / image.naturalWidth)),
+			ctx = canvas.getContext("2d"), pixels, rows, x, y, d, best = 0, focus = null, radius, score;
+		ctx.drawImage(image, 0, 0, w, h);
+		try { pixels = ctx.getImageData(0, 0, w, h).data; } catch (error) { return null; }
+		/* 가는 선 하나보다 색과 명암이 달라지는 영역에 무게를 둔다 */
+		rows = new Float32Array(h);
+		for (y = 1; y < h - 1; y++) {
+			for (x = 1; x < w - 1; x++) {
+				var p = 4 * (y * w + x), r = pixels[p], g = pixels[p + 1], b = pixels[p + 2],
+					chroma = Math.max(r, g, b) - Math.min(r, g, b),
+					diff = function (j) { return Math.max(Math.abs(r - pixels[j]), Math.abs(g - pixels[j + 1]), Math.abs(b - pixels[j + 2])); },
+					edges = Math.min(56, diff(p + 4) + diff(p + 4 * w)),
+					center = Math.pow(Math.sin(Math.PI * x / w), 2),
+					/* 흑백 글씨, 로고에 끌려가지 않도록 채도와 주변 경계를 함께 본다 */
+					warm = r > 155 && r > g + 16 && g > b && r - g > (g - b) * .65 && r - b < 120,
+					contrast = Math.max(diff(p - 8), diff(p + 8)),
+					detail = warm && contrast > 50 ? 5 : 1;
+				rows[y] += edges * center * Math.min(1, chroma / 38) * detail;
+			}
+		}
+		radius = Math.round(h * .1);
+		for (y = Math.ceil(h * .14); y <= h * .74; y++) {
+			score = 0;
+			for (d = -radius; d <= radius; d++) score += rows[y + d] * (1 - Math.abs(d) / radius);
+			/* 포스터 하단에 몰린 개봉일, 제목과 제작진 표기의 영향은 줄인다 */
+			score *= 1 - .24 * Math.abs(y / h - .28) - Math.pow(Math.max(0, y / h - .43), 2) * 4;
+			if (score > best) { best = score; focus = y / h; }
+		}
+		return focus;
+	}
+	/* 화면 중앙보다 약간 위에 피사체를 두어 제목이 가리지 않게 한다 */
+	function place(image, focus) {
+		var ratio = image.naturalWidth / image.naturalHeight, center = focus === null ? .43 : focus,
+			height = 680 / ratio, offset = (center * height - (center < .4 ? 166 : 136)) / (height - 340);
+		cover.style.setProperty("--scene-y", Math.min(1, Math.max(0, offset)) * 100 + "%");
+		cover.setAttribute("data-focus", focus === null ? "default" : Math.round(focus * 100));
+	}
+	var colorCategories = [];
+	var category = cover.getAttribute("data-category") || "";
+	if (found && !colorCategories.some(function (name) { return category === name || category.indexOf(name + "/") === 0; })) {
+		for (i = 0; i < names.length; i++) cover.classList.add(names[i]);
+		cover.setAttribute("data-effect", "frost");
+		cover.setAttribute("data-frame", "landscape");
+		var image = new Image();
+		image.onload = function () {
+			if (image.naturalWidth >= image.naturalHeight) return;
+			cover.setAttribute("data-frame", "auto");
+			place(image, null);
+			/* 픽셀을 읽으려면 그림 서버의 허락이 필요하다. 표지 배경으로 이미 받은 사본과 섞이지 않게 주소를 달리해 다시 받는다 */
+			var probe = new Image();
+			probe.crossOrigin = "anonymous";
+			probe.onload = function () { place(probe, sceneFocus(probe)); };
+			probe.src = found[2] + (found[2].indexOf("?") > -1 ? "&" : "?") + "marginn=1";
+		};
+		/* 그림을 받지 못하면 색 표지로 둔다 */
+		image.onerror = function () {
+			for (i = 0; i < names.length; i++) cover.classList.remove(names[i]);
+			cover.removeAttribute("data-effect");
+			cover.removeAttribute("data-frame");
+		};
+		image.src = found[2];
+	}
+	/* PC에서는 표지가 본문 위에 떠 있다. 제목이 길어 표지가 커지면 본문을 그만큼 내린다 */
+	function fit() {
+		container.style.paddingTop = pc.matches && !document.body.classList.contains("post-cover-hide") ? cover.offsetHeight + "px" : "";
+	}
+	if (window.ResizeObserver) new ResizeObserver(fit).observe(cover);
+	if (pc.addEventListener) pc.addEventListener("change", fit);
+})();
+</script>
+
+							<div class="entry-content">
+								[##_article_rep_desc_##]
+								
+							</div>
+							<s_tag_label>
+								<div class="tags">
+									<h2>태그</h2>
+									[##_tag_label_rep_##]
+								</div>
+							</s_tag_label>
+<!-- [추가 2] 관련 글: 같은 분류의 다른 글을 섬네일 네 칸으로. 끄려면 이 블록(s_article_related 전체)을 다시 주석으로 감싼다 -->
+							<s_article_related>
+								<div class="related-articles">
+									<h2>관련글</h2>
+									<ul>
+										<s_article_related_rep>
+											<li>
+												<a href="[##_article_related_rep_link_##]">
+													<figure>
+														<s_article_related_rep_thumbnail>
+															<img src="//i1.daumcdn.net/thumb/C176x120.fwebp.q85/?fname=[##_article_related_rep_thumbnail_link_##]" width="176" height="120" loading="lazy" decoding="async" alt="">
+														</s_article_related_rep_thumbnail>
+													</figure>
+													<span class="title">[##_article_related_rep_title_##]</span>
+												</a>
+											</li>
+										</s_article_related_rep>
+									</ul>
+								</div>
+							</s_article_related>
+							<!-- [추가 1] 다음 글 알림의 예비 자료: 다음 분류를 찾지 못했을 때 쓸 블로그 전체 기준 다음 글.
+							     template 안이라 화면에도 링크로도 나오지 않고, 문서 끝의 스크립트만 읽는다 -->
+							<template id="post-nav"><s_article_next><a data-rel="next" href="[##_article_next_link_##]">[##_article_next_title_##]</a></s_article_next></template>
+
+							<div class="comments">
+									<h2>댓글<span class="count"><s_rp_count>[##_article_rep_rp_cnt_##]</s_rp_count></span></h2>
+									<s_rp>
+										<s_rp_container>
+											<div class="comment-list">
+												<ul>
+													<s_rp_rep>
+														<li>
+															<div class="author-meta">
+																<img src="[##_rp_rep_logo_##]" class="avatar" loading="lazy" alt="">
+																<span class="nickname">[##_rp_rep_name_##]</span>
+																<span class="date">[##_rp_rep_date_##]</span>
+																<span class="control">
+																	<button type="button">더보기</button>
+																	<div class="link">
+																		<a href="[##_rp_rep_link_##]">댓글주소</a>
+																		<a href="#" onclick="[##_rp_rep_onclick_delete_##]">수정/삭제</a>
+																	</div>
+																</span>
+															</div>
+															<p>[##_rp_rep_desc_##]<br>
+															<a href="#" onclick="[##_rp_rep_onclick_reply_##]" class="reply">답글</a></p>
+															<s_rp2_container>
+																<ul>
+																	<s_rp2_rep>
+																		<li>
+																			<div class="author-meta">
+																				<img src="[##_rp_rep_logo_##]" class="avatar" loading="lazy" alt="">
+																				<span class="nickname">[##_rp_rep_name_##]</span>
+																				<span class="date">[##_rp_rep_date_##]</span>
+																				<span class="control">
+																					<button type="button">더보기</button>
+																					<div class="link">
+																						<a href="[##_rp_rep_link_##]">댓글주소</a>
+																						<a href="#" onclick="[##_rp_rep_onclick_delete_##]">수정/삭제</a>
+																					</div>
+																				</span>
+																			</div>
+																			<p>[##_rp_rep_desc_##]</p>
+																		</li>
+																	</s_rp2_rep>
+																</ul>
+															</s_rp2_container>
+														</li>
+													</s_rp_rep>
+												</ul>
+											</div>
+										</s_rp_container>
+
+										<s_rp_input_form>
+											<div class="comment-form">
+												<s_rp_member>
+													<div class="field">
+														<s_rp_guest>
+															<input type="text" name="[##_rp_input_name_##]" placeholder="이름" value="[##_guest_name_##]">
+															<input type="password" name="[##_rp_input_password_##]" maxlength="8" placeholder="비밀번호" value="[##_rp_admin_check_##]">
+														</s_rp_guest>
+														<div class="secret">
+															<input type="checkbox" name="[##_rp_input_is_secret_##]" id="secret">
+															<label for="secret">비밀글</label>
+														</div>
+													</div>
+												</s_rp_member>
+												<textarea name="[##_rp_input_comment_##]" cols="" rows="4" placeholder="여러분의 소중한 댓글을 입력해주세요."></textarea>
+												<div class="submit">
+													<button type="submit" class="btn" onclick="[##_rp_onclick_submit_##]">등록</button>
+												</div>
+											</div>
+										</s_rp_input_form>
+								</s_rp>
+							</div>
+						</s_permalink_article_rep>
+
+					</s_article_rep>
+
+				</div>
+
+				<s_tag>
+					<div class="post-header">
+						<h1>태그</h1>
+					</div>
+					<div class="tags">
+						<s_tag_rep>
+							<a href="[##_tag_link_##]">[##_tag_name_##]</a>
+						</s_tag_rep>
+					</div>
+				</s_tag>
+
+				<s_guest>
+					<div class="comments">
+						<div class="post-header">
+							<h1>방명록</h1>
+						</div>
+
+						<s_guest_input_form>
+							<div class="comment-form">
+								<s_guest_member>
+									<div class="field">
+										<s_guest_form>
+											<input type="text" name="[##_guest_input_name_##]" placeholder="이름" value="[##_guest_name_##]">
+											<input type="password" name="[##_guest_input_password_##]" placeholder="암호" value="[##_guest_password_##]">
+										</s_guest_form>
+									</div>
+								</s_guest_member>
+								<textarea name="[##_guest_textarea_body_##]" cols="" rows="4" placeholder="여러분의 소중한 댓글을 입력해주세요."></textarea>
+								<div class="submit">
+									<button type="submit" class="btn" onclick="[##_guest_onclick_submit_##]">등록</button>
+								</div>
+							</div>
+						</s_guest_input_form>
+
+						<s_guest_container>
+							<div class="comment-list">
+								<ul>
+									<s_guest_rep>
+										<li>
+											<div class="author-meta">
+												<img src="//t1.daumcdn.net/tistory_admin/static/skin/avatar_default.gif" class="avatar" alt="프로필사진">
+												<span class="nickname">[##_guest_rep_name_##]</span>
+												<span class="date">[##_guest_rep_date_##]</span>
+												<span class="control">
+													<button type="button">더보기</button>
+													<div class="link">
+														<a href="#" onclick="[##_guest_rep_onclick_delete_##]">수정/삭제</a>
+													</div>
+												</span>
+											</div>
+											<p>[##_guest_rep_desc_##]<br>
+											<a href="#" class="reply" onclick="[##_guest_rep_onclick_reply_##]">답변</a></p>
+											<s_guest_reply_container>
+												<ul>
+													<s_guest_reply_rep>
+														<li>
+															<div class="author-meta">
+																<img src="//t1.daumcdn.net/tistory_admin/static/skin/avatar_default.gif" class="avatar" alt="프로필사진">
+																<span class="nickname">[##_guest_rep_name_##]</span>
+																<span class="date">[##_guest_rep_date_##]</span>
+																<span class="control">
+																	<button type="button">더보기</button>
+																	<div class="link">
+																		<a href="#" onclick="[##_guest_rep_onclick_delete_##]">수정/삭제</a>
+																	</div>
+																</span>
+															</div>
+															<p>[##_guest_rep_desc_##]</p>
+														</li>
+													</s_guest_reply_rep>
+												</ul>
+											</s_guest_reply_container>
+										</li>
+									</s_guest_rep>
+								</ul>
+							</div>
+						</s_guest_container>
+					</div>
+				</s_guest>
+
+				<s_paging>
+					<div class="pagination">
+						<a [##_prev_page_##] class="prev [##_no_more_prev_##]">이전</a>
+						<s_paging_rep>
+							<a [##_paging_rep_link_##]>[##_paging_rep_link_num_##]</a>
+						</s_paging_rep>
+						<a [##_next_page_##] class="next [##_no_more_next_##]">다음</a>
+					</div>
+				</s_paging>
+
+				[##_revenue_list_lower_##]
+
+			</article>
+			<aside id="aside" class="sidebar">
+					<div class="sidebar-1">
+						<div class="about-box">
+							<strong class="profile-name"><a href="[##_blog_link_##]">[##_blogger_##]</a></strong>
+							<p class="profile-motto">[##_desc_##]</p>
+						</div>
+						<s_sidebar>
+							<s_sidebar_element>
+								<!-- 카테고리 -->
+								<nav class="category">
+									[##_category_list_##]
+								</nav>
+							</s_sidebar_element>
+	 					</s_sidebar>
+					</div>
+					<div class="sidebar-2">
+						<s_sidebar>
+							<s_sidebar_element>
+								<!-- 공지사항 -->
+								<s_rct_notice>
+									<div class="notice">
+										<h2>공지사항</h2>
+										<ul>
+											<s_rct_notice_rep>
+												<li><a href="[##_notice_rep_link_##]">[##_notice_rep_title_##]</a></li>
+											</s_rct_notice_rep>
+										</ul>
+									</div>
+								</s_rct_notice>
+							</s_sidebar_element>
+							<s_sidebar_element>
+								<!-- 최근글/인기글 -->
+								<div class="post-list tab-ui">
+									<div id="recent" class="tab-list">
+										<h2>최근글</h2>
+										<ul>
+											<s_rctps_rep>
+												<li>
+													<a href="[##_rctps_rep_link_##]">
+														<s_rctps_rep_thumbnail>
+															<img src="//i1.daumcdn.net/thumb/C58x58.fwebp.q85/?fname=[##_rctps_rep_thumbnail_##]" width="58" height="58" loading="lazy" decoding="async" alt="" />
+														</s_rctps_rep_thumbnail>
+														<span class="title">[##_rctps_rep_title_##]</span>
+														<span class="date">[##_rctps_rep_simple_date_##]</span>
+													</a>
+												</li>
+											</s_rctps_rep>
+										</ul>
+									</div>
+									<div id="popular" class="tab-list">
+										<h2>인기글</h2>
+										<ul>
+											<s_rctps_popular_rep>
+												<li>
+													<a href="[##_rctps_rep_link_##]">
+														<s_rctps_rep_thumbnail>
+															<img src="//i1.daumcdn.net/thumb/C58x58.fwebp.q85/?fname=[##_rctps_rep_thumbnail_##]" width="58" height="58" loading="lazy" decoding="async" alt="" />
+														</s_rctps_rep_thumbnail>
+														<span class="title">[##_rctps_rep_title_##]</span>
+														<span class="date">[##_rctps_rep_simple_date_##]</span>
+													</a>
+												</li>
+											</s_rctps_popular_rep>
+										</ul>
+									</div>
+								</div>
+							</s_sidebar_element>
+							
+							<s_sidebar_element>
+								<!-- 최근댓글 -->
+								<div class="recent-comment">
+									<h2>최근댓글</h2>
+									<ul>
+										<s_rctrp_rep>
+											<li><a href="[##_rctrp_rep_link_##]">[##_rctrp_rep_desc_##]</a></li>
+										</s_rctrp_rep>
+									</ul>
+								</div>
+							</s_sidebar_element>
+							
+	 					</s_sidebar>
+						<s_sidebar>
+							<s_sidebar_element>
+								<!-- 태그 -->
+								<div class="tags">
+									<h2>태그</h2>
+									<s_random_tags>
+										<a href="[##_tag_link_##]">[##_tag_name_##]</a>
+									</s_random_tags>
+								</div>
+							</s_sidebar_element>
+							<s_sidebar_element>
+								<!-- 전체 방문자 -->
+								<div class="count">
+									<h2>전체 방문자</h2>
+									<p class="total">[##_count_total_##]</p>
+									<p>Today : [##_count_today_##]</p>
+									<p>Yesterday : [##_count_yesterday_##]</p>
+								</div>
+							</s_sidebar_element>
+							<s_sidebar_element>
+								<!-- 소셜 채널 -->
+								<div class="social-channel">
+									<ul>
+										<s_if_var_facebook-link><li class="facebook"><a href="[##_var_facebook-link_##]">페이스북</a></li></s_if_var_facebook-link>
+										<s_if_var_instagram-link><li class="instagram"><a href="[##_var_instagram-link_##]">인스타그램</a></li></s_if_var_instagram-link>
+										<s_if_var_twitter-link><li class="twitter"><a href="[##_var_twitter-link_##]">트위터</a></li></s_if_var_twitter-link>
+										<s_if_var_youtube-link><li class="youtube"><a href="[##_var_youtube-link_##]">유튜브</a></li></s_if_var_youtube-link>
+									</ul>
+								</div>
+							</s_sidebar_element>
+	 					</s_sidebar>
+					</div>
+				</aside>
+		</div>
+	</section>
+	<hr>
+	<footer id="footer">
+		<div class="inner">
+			<div class="order-menu">
+				<s_if_var_order-link-1-title>
+					<a href="[##_var_order-link-1-url_##]">[##_var_order-link-1-title_##]</a>
+				</s_if_var_order-link-1-title>
+				<s_if_var_order-link-2-title>
+					<a href="[##_var_order-link-2-url_##]">[##_var_order-link-2-title_##]</a>
+				</s_if_var_order-link-2-title>
+				<s_if_var_order-link-3-title>
+					<a href="[##_var_order-link-3-url_##]">[##_var_order-link-3-title_##]</a>
+				</s_if_var_order-link-3-title>
+				<s_if_var_order-link-4-title>
+					<a href="[##_var_order-link-4-url_##]">[##_var_order-link-4-title_##]</a>
+				</s_if_var_order-link-4-title>
+			</div>
+			<a href="#" class="page-top">TOP</a>
+			<p class="meta"><s_if_var_footer-text-1>[##_var_footer-text-1_##]</s_if_var_footer-text-1></p>
+			<p class="copyright"><s_if_var_footer-text-2>[##_var_footer-text-2_##]</s_if_var_footer-text-2></p>
+		</div>
+	</footer>
+</div>
+<script>
+/* 글 목차: 글 본문의 소제목(h2~h4)마다 짧은 선 하나를 세로로 세운다.
+   지금 읽는 곳은 선이 길어지고 주황이 된다. 평소에는 선만 보인다.
+   마우스를 목차로 가져가면 지금 위치의 제목이 굵게, 그 앞뒤 제목이 흐리게 나타난다.
+   맨 처음과 맨 끝은 선만 조금 길고 진하게 해서 끝을 알린다.
+   나머지는 마우스를 올리거나 Tab으로 갔을 때만 보인다. 창이 아주 좁으면 제목 없이 선만 세운다.
+   누르면 그 소제목으로 간다. 소제목이 3개 미만인 글에는 만들지 않는다.
+   소제목이 40개를 넘으면 선을 다 세우지 않고 5개·10개… 단위로 하나씩만 세운다.
+   그때도 지금 위치와 바로 앞뒤는 원래 방식(긴 주황 선과 제목)으로 그 자리에 끼워 보인다. */
+(function () {
+	if (document.body.id !== "tt-body-page") return;
+	/* 사이드바를 왼쪽에 두는 옵션에서는 화면 오른쪽 끝이 본문 옆이라 본문을 가린다. 만들지 않는다 */
+	if (document.body.classList.contains("layout-aside-left")) return;
+	var body = document.querySelector("#content .entry-content");
+	if (!body) return;
+	/* 소제목은 글 본문 칸(티스토리가 만드는 .contents_style) 안에서만 찾는다. 글 끝의 목록·단추의 제목은 뺀다 */
+	var heads = Array.prototype.filter.call((body.querySelector(".contents_style") || body).querySelectorAll("h2, h3, h4"), function (h) {
+		return !h.closest("blockquote, table, form, .another_category") && h.textContent.replace(/\s+/g, "") !== "";
+	});
+	if (heads.length < 3) return;
+	var top = 4, i;
+	for (i = 0; i < heads.length; i++) top = Math.min(top, +heads[i].tagName.charAt(1));
+	var nav = document.createElement("nav"), ol = document.createElement("ol"), links = [], items = [], keep = [], bars = 0, cur = -1, wait = false, side = document.getElementById("aside"), tail = document.querySelector("#content .comments"),
+		/* 묶음 단위: 40개 이하면 1(묶지 않음). 넘으면 선이 40개 이하가 되는 가장 작은 단위(5, 10, 20, 50, 100) */
+		unit = heads.length <= 40 ? 1 : [5, 10, 20, 50, 100].filter(function (u) { return Math.ceil(heads.length / u) <= 40; })[0] || 100,
+		calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+	nav.className = "post-toc";
+	nav.setAttribute("aria-label", "글 목차");
+	heads.forEach(function (h, k) {
+		var li = document.createElement("li"), a = document.createElement("a"), t = document.createElement("span"), m = document.createElement("i");
+		if (!h.id) h.id = "toc-" + (k + 1);
+		a.href = "#" + h.id;
+		t.className = "t";
+		t.textContent = h.textContent.replace(/\s+/g, " ").trim();
+		a.setAttribute("aria-label", t.textContent);
+		m.className = "m";
+		if (+h.tagName.charAt(1) > top) li.className = "sub";
+		if (k === 0 || k === heads.length - 1) a.className = "edge"; /* 맨 처음과 맨 끝: 선을 조금 길고 진하게 */
+		a.appendChild(t); a.appendChild(m); li.appendChild(a); ol.appendChild(li);
+		a.addEventListener("click", function (e) {
+			e.preventDefault();
+			h.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+			if (history.replaceState) history.replaceState(null, "", "#" + h.id);
+		});
+		links.push(a);
+		items.push(li);
+		/* 묶을 때 늘 세워 두는 선: 맨 처음, 맨 끝, 단위의 배수 번째(5번째, 10번째 …) */
+		keep.push(unit === 1 || k === 0 || k === heads.length - 1 || (k + 1) % unit === 0);
+		if (keep[k]) bars++;
+		if (!keep[k]) li.classList.add("off"); /* off: 높이 0으로 접어 둔 줄(CSS에서 부드럽게 펴고 접는다) */
+	});
+	if (unit > 1) nav.classList.add("is-grouped");
+	nav.appendChild(ol);
+	document.body.appendChild(nav);
+	/* 브라우저 좌표를 목차와 본문이 함께 쓰는 스킨 좌표로 환산한다. */
+	var scale = 1;
+	function fit() {
+		scale = parseFloat(getComputedStyle(nav).zoom) || 1;
+		/* 접힌 목차가 세 줄까지 더 열려도 아래쪽 알림을 가리지 않게 한다. */
+		var count = bars + (unit > 1 ? 3 : 0),
+			row = Math.max(3, Math.min(16, Math.floor((window.innerHeight - 375) / count)));
+		nav.style.setProperty("--toc-row", row / scale + "px");
+		/* CSS 세로선 위치를 읽어 창 너비와 관계없이 제목 앞에 15px를 남긴다. */
+		var line = parseFloat(getComputedStyle(document.querySelector("#container .content-wrap"), "::before").left),
+			most = Math.max(0, Math.floor((nav.getBoundingClientRect().left - 15) / scale - line));
+		nav.style.setProperty("--toc-max", most + "px");
+		nav.classList.toggle("is-narrow", most < 140);
+	}
+	/* 지금 읽는 소제목: 화면 위에서 140px 선을 지난 마지막 소제목 */
+	function mark() {
+		wait = false;
+		var r = body.getBoundingClientRect(), lo = 0, hi = heads.length - 1, at = -1, mid;
+		/* 사이드바(프로필·분류~전체 방문자)가 화면에 보이는 동안에는 숨긴다. 사이드바가 위로 다 지나가면 나타난다.
+		   글이 끝나고 댓글이 화면에 들어오면(댓글 머리가 화면 아래에서 4분의 1 지점을 넘으면) 다시 숨긴다 */
+		nav.classList.toggle("is-on", r.top < window.innerHeight * 0.6 && r.bottom > 200 * scale && (!side || side.getBoundingClientRect().bottom < 40 * scale)
+			&& !(tail && tail.getBoundingClientRect().top < window.innerHeight * 0.75));
+		while (lo <= hi) {
+			mid = (lo + hi) >> 1;
+			if (heads[mid].getBoundingClientRect().top <= 140 * scale) { at = mid; lo = mid + 1; } else hi = mid - 1;
+		}
+		if (at === cur) return;
+		if (cur >= 0) { links[cur].classList.remove("on"); links[cur].removeAttribute("aria-current"); }
+		if (at >= 0) { links[at].classList.add("on"); links[at].setAttribute("aria-current", "true"); }
+		/* 지금 위치와 바로 앞뒤 줄에 near를 붙여 제목을 보인다 */
+		for (var k = 0; k < links.length; k++) {
+			var near = at >= 0 && Math.abs(k - at) <= 1;
+			links[k].classList.toggle("near", near);
+			if (unit > 1) items[k].classList.toggle("off", !(keep[k] || near)); /* 묶었을 때: 단위 선과 지금 위치 앞뒤만 남긴다 */
+		}
+		cur = at;
+	}
+	function onScroll() { if (!wait) { wait = true; requestAnimationFrame(mark); } }
+	/* 목차와 그 주위에만 반응한다. 벗어나면 0.4초 뒤에 접는다. */
+	var live = false, off = null;
+	function setLive(v) {
+		if (v === live) return;
+		live = v;
+		clearTimeout(off);
+		if (v) nav.classList.add("is-live");
+		else off = setTimeout(function () { nav.classList.remove("is-live"); }, 400);
+	}
+	nav.addEventListener("mouseenter", function () { setLive(true); });
+	nav.addEventListener("mouseleave", function () { setLive(false); });
+	window.addEventListener("scroll", onScroll, { passive: true });
+	window.addEventListener("resize", function () { fit(); onScroll(); });
+	fit(); mark();
+})();
+</script>
+<script>
+/* 본문 소제목 번호. 목차 링크를 만든 뒤 기존 번호와 문자를 살리고 빠진 순번만 채운다. */
+(function () {
+  const entry = document.querySelector('#content .entry-content');
+  if (!entry) return;
+  function numberHeadings(root) {
+    const entries = [...root.querySelectorAll('h3')].filter(h =>
+      !h.closest('table,blockquote,form,.another_category') && h.textContent.trim());
+    const items = entries.map(h => {
+      const prior = h.querySelector(':scope > .marginn-no');
+      const prefix = prior ? null : h.textContent.match(/^\s*(\d{1,3}|[A-Z]|번외)[.．]\s+(?=\S)/u);
+      const mark = prior?.textContent || prefix?.[1] || '';
+      return {h, prior, prefix, mark};
+    });
+    const taken = new Set(items.filter(x => /^\d+$/.test(x.mark)).map(x => Number(x.mark)));
+    let next = 1;
+    for (const {h, prior, prefix, mark} of items) {
+      if (prior) {
+        if (/^\d+$/.test(mark)) next = Number(mark) + 1;
+        continue;
+      }
+      let label = mark;
+      if (!mark) {
+        while (taken.has(next)) next++;
+        label = String(next);
+        taken.add(next++);
+      } else if (/^\d+$/.test(mark)) next = Number(mark) + 1;
+      if (prefix) {
+        // 번호가 여러 span에 나뉘어도 제목 안의 링크, 서식, id는 그대로 둔다.
+        let count = prefix[0].length;
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        for (let node; count && (node = walker.nextNode());) {
+          const cut = Math.min(node.length,count);
+          node.deleteData(0,cut);
+          count -= cut;
+        }
+      }
+      const badge = document.createElement('span');
+      badge.className = 'marginn-no';
+      badge.textContent = /^\d+$/.test(label) ? label.padStart(2,'0') : label;
+      if (label === '번외') badge.classList.add('marginn-extra');
+      const title = document.createElement('span');
+      title.className = 'marginn-name';
+      title.append(...h.childNodes);
+      h.append(badge, ' ', title);
+      h.classList.add('marginn-numbered');
+    }
+    return entries;
+  }
+  numberHeadings(entry.querySelector('.contents_style') || entry);
+})();
+</script>
+<script>
+/* [추가 1] 다음 글 알림(화면 오른쪽 아래, 구독 버튼 위): 글을 60% 넘게 읽으면 이어서 읽을 글을 한 번 띄운다.
+   고르는 순서(이전 글로는 돌아가지 않는다):
+   1) 같은 분류에서 지금 글보다 뒤에 나온 가장 가까운 글. 글 끝의 '카테고리의 다른 글' 목록(또는 관련글)에서 글 번호로 고른다.
+   2) 그런 글이 없으면(그 분류의 마지막 글이거나 분류에 글이 하나뿐이면) 다음 분류의 첫 글.
+      다음 분류는 사이드바 분류 목록에서 지금 분류 바로 아래의 분류(맨 끝이면 맨 처음으로). 그 분류 화면을 한 번 받아 맨 위 글을 읽는다.
+      받는 것은 글을 35% 넘게 읽었을 때 한 번뿐이다.
+   3) 분류를 찾지 못하면 블로그 전체 기준의 다음 글.
+   닫으면 이 탭에서는 그 글에 다시 띄우지 않는다. 글 끝의 목록(없으면 태그나 댓글)이 화면에 들어오면 알림은 물러나고 그 화면에서는 다시 뜨지 않는다.
+   본문을 가리지 않도록 폭은 세로선 오른쪽 자리에 맞추고, 자리가 없으면 띄우지 않는다.
+   끄려면 이 script 블록을 통째로 지운다(모양은 style.css의 .next-post). */
+(function () {
+	if (document.body.id !== "tt-body-page") return;
+	/* 띄우지 않는 경우: 사이드바가 왼쪽인 옵션(오른쪽 끝이 본문 옆), 좁은 화면(767px 이하). 이때는 분류 화면도 받지 않는다 */
+	if (document.body.classList.contains("layout-aside-left")) return;
+	if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) return;
+	var body = document.querySelector("#content .entry-content");
+	if (!body) return;
+	var key = "marginn-next-closed:" + location.pathname, m = location.pathname.match(/^\/(\d+)$/), me = m ? +m[1] : 0,
+		up = null, pick = null, label = "", box = null, asked = false, wait = false, over = false;
+	try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+	function num(href) { var k = (href || "").match(/\/(\d+)(?:[?#].*)?$/); return k ? +k[1] : 0; } /* 주소는 /42 꼴과 https://…/42 꼴이 모두 나온다 */
+	function text(el) { return el.textContent.replace(/\s+/g, " ").trim(); }
+	function path(href) { try { return decodeURIComponent(new URL(href, location.href).pathname).replace(/\/$/, ""); } catch (e) { return ""; } }
+	/* 끝내기: 더 띄울 일이 없을 때(닫았거나, 글 끝까지 읽었거나, 보여 줄 글이 없을 때) 숨기고 이벤트를 걷는다 */
+	function stop() {
+		over = true;
+		if (box) box.classList.remove("is-on");
+		window.removeEventListener("scroll", onScroll);
+		window.removeEventListener("resize", onResize);
+	}
+	/* 1) 같은 분류의 다음 글 */
+	Array.prototype.forEach.call(document.querySelectorAll("#content .another_category th a, #content .related-articles li a"), function (a) {
+		var id = num(a.getAttribute("href")), t = text(a.querySelector(".title") || a);
+		if (me && id > me && t && (!up || id < up.id)) up = { id: id, href: "/" + id, title: t };
+	});
+	if (up) { pick = up; label = "같은 분류의 다음 글"; }
+	/* 다음 글도 목차와 같은 축을 쓴다. 세로선까지 15px를 비우고 폭이 150px 미만이면 숨긴다. */
+	function fit() {
+		if (!box) return;
+		var css = getComputedStyle(box), scale = parseFloat(css.zoom) || 1,
+			line = parseFloat(getComputedStyle(document.querySelector("#container .content-wrap"), "::before").left),
+			room = document.documentElement.getBoundingClientRect().width - (line + parseFloat(css.right)) * scale - 15;
+		box.style.maxWidth = Math.max(0, Math.min(300, room)) / scale + "px";
+		box.classList.toggle("is-narrow", room < 150);
+	}
+	function build() {
+		if (box || over || !pick || !pick.title) return;
+		var a = document.createElement("a"), l = document.createElement("span"), t = document.createElement("span"), x = document.createElement("button");
+		box = document.createElement("aside");
+		box.className = "next-post";
+		box.setAttribute("aria-label", "이어서 읽을 글");
+		a.href = pick.href;
+		l.className = "l"; l.textContent = label;
+		t.className = "t"; t.textContent = pick.title;
+		x.type = "button"; x.setAttribute("aria-label", "알림 닫기"); x.textContent = "\u00d7";
+		a.appendChild(l); a.appendChild(t); box.appendChild(a); box.appendChild(x);
+		document.body.appendChild(box);
+		x.onclick = function () {
+			try { sessionStorage.setItem(key, "1"); } catch (e) {}
+			stop();
+		};
+		fit();
+		onScroll();
+	}
+	/* 3) 블로그 전체 기준의 다음 글(예비). 그것도 없으면 조용히 끝낸다 */
+	function fallback() {
+		var tpl = document.getElementById("post-nav"), n = tpl && tpl.content && tpl.content.querySelector('a[data-rel="next"]');
+		if (n && text(n)) { pick = { href: n.getAttribute("href"), title: text(n) }; label = "다음 글"; build(); }
+		else stop();
+	}
+	/* 2) 다음 분류의 첫 글 */
+	function nextCategory() {
+		var mine = document.querySelector("#content .post-cover .category a"),
+			all = Array.prototype.slice.call(document.querySelectorAll("#aside .category a")),
+			/* 글을 직접 담는 분류만 후보로: 아래에 하위 분류가 없는 줄 */
+			leaf = all.filter(function (a) { return !a.parentNode.querySelector("ul"); }),
+			at = -1, i;
+		if (!mine || !leaf.length) return fallback();
+		for (i = 0; i < all.length; i++) if (path(all[i].getAttribute("href")) === path(mine.getAttribute("href"))) at = i;
+		if (at < 0) return fallback();
+		/* 지금 분류 뒤에 오는 후보부터 차례로(맨 끝이면 맨 처음으로 돌아간다). 글이 없는 분류는 건너뛰고 최대 4곳까지 본다.
+		   받아 오지 못하면(연결 오류, 404 등) 더 시도하지 않고 예비 경로로 간다 */
+		var rest = leaf.filter(function (a) { return all.indexOf(a) > at; }).concat(leaf.filter(function (a) { return all.indexOf(a) < at; })), tries = 0, here = path(location.pathname);
+		function look() {
+			var after = rest.shift();
+			if (!after || tries++ >= 4) return fallback();
+			fetch(after.getAttribute("href"), { credentials: "same-origin" }).then(function (r) {
+				if (!r.ok) throw new Error("http " + r.status);
+				return r.text();
+			}).then(function (html) {
+				var doc = new DOMParser().parseFromString(html, "text/html"), list = doc.querySelectorAll(".post-item a"), k, to, t;
+				for (k = 0; k < list.length; k++) {
+					/* 글 주소가 숫자가 아닌 블로그(/entry/…)에서도 되도록 주소 경로로 견준다. 뒤에 붙는 ?category=…는 뗀다 */
+					to = path(list[k].getAttribute("href")); t = list[k].querySelector(".title");
+					if (to && to !== here && t && text(t)) { pick = { href: to, title: text(t) }; label = "다음 분류 \u00b7 " + text(after); return build(); }
+				}
+				look();
+			}).catch(fallback);
+		}
+		look();
+	}
+	function check() {
+		wait = false;
+		if (over) return;
+		var r = body.getBoundingClientRect(), end = document.querySelector("#content .another_category, #content .related-articles, #content .tags, #content .comments"),
+			read = (window.innerHeight - r.top) / Math.max(1, r.height);
+		if (!pick && !asked && read >= 0.35) { asked = true; nextCategory(); }
+		if (!box) return;
+		/* 글 끝의 목록, 태그, 댓글 가운데 먼저 나오는 것이 화면에 들어오면(또는 본문이 다 지나가면) 물러나고, 이 화면에서는 다시 띄우지 않는다.
+		   글 끝 목록이 없는 글에서도 댓글을 읽는 동안 알림이 남지 않게 한다 */
+		if (r.bottom <= 0 || (end && end.getBoundingClientRect().top < window.innerHeight)) return stop();
+		/* 60% 넘게 읽었을 때 보인다 */
+		box.classList.toggle("is-on", read >= 0.6);
+	}
+	function onScroll() { if (!wait && !over) { wait = true; requestAnimationFrame(check); } }
+	function onResize() { fit(); onScroll(); }
+	window.addEventListener("scroll", onScroll, { passive: true });
+	window.addEventListener("resize", onResize);
+	if (pick) build();
+	check();
+})();
+</script>
+<script>
+/* 제목 단계: 서버가 보내는 HTML은 글·분류 화면 기준이다(블로그 이름은 p, 화면의 주제가 h1).
+   홈 계열(tt-body-index: 홈, 홈 2쪽 이후, 공지 목록)에서만 블로그 이름을 h1으로 올리고 본문 쪽 h1을 h2로 내린다.
+   태그 이름만 바꾸고 클래스·내용은 그대로 옮기므로 모양은 달라지지 않는다. */
+(function () {
+	if (document.body.id !== "tt-body-index") return;
+	function retag(el, name) {
+		var n = document.createElement(name), a = el.attributes, i;
+		for (i = 0; i < a.length; i++) n.setAttribute(a[i].name, a[i].value);
+		while (el.firstChild) n.appendChild(el.firstChild);
+		el.parentNode.replaceChild(n, el);
+	}
+	var list = document.querySelectorAll("#content .post-header h1, #content .post-cover h1"), i;
+	for (i = 0; i < list.length; i++) retag(list[i], "h2");
+	var title = document.querySelector("#header .blog-title");
+	if (title) retag(title, "h1");
+})();
+</script>
+</s_t3>
+<script src="./images/script.js"></script>
+<script>
+/* [모바일] 767px 이하에서만 움직인다. 768px 이상에서는 아무것도 만들지 않고, 창이 넓어지면 만든 것을 걷어 낸다.
+   하는 일은 넷이다.
+   1) 분류: 사이드바의 분류 목록을 글 흐름 안의 접힌 판(.m-cat)으로 옮기고, 여닫는 단추(.m-go)를 단다.
+      링크는 처음부터 HTML에 있던 것을 옮길 뿐이다. 제목 태그는 건드리지 않는다.
+      - 홈과 목록 화면: 목록의 머리('전체 글', '분류 이름') 오른쪽 끝에 '분류' 단추를 단다.
+      - 글 화면: 머리말과 글 끝에서 같은 분류 판을 연다.
+   2) 5칸 이상인 표에 가로 넘김 틀(.m-table)을 씌운다.
+   3) 홈 표지의 구독자 수를 티스토리의 공개 블로그 정보에서 읽어 채운다. 읽지 못하면 비워 둔다(자리는 그대로다).
+   4) 홈 표지의 구독하기를 티스토리의 구독 단추에 잇는다. 티스토리 단추를 찾았을 때만 보인다.
+   다른 스크립트(소제목 번호, 홈의 제목 단계 정리)가 모두 끝난 뒤에 실행돼야 하므로 skin.html의 맨 끝에 둔다
+   (모양은 style.css 끝의 모바일 블록). 끄려면 이 블록을 통째로 지운다. */
+(function () {
+	if (!window.matchMedia) return;
+	var mq = window.matchMedia("(max-width: 767px)"), frames = [], built = false, undo = [], counted = false, linked = false;
+
+	function el(tag, cls, text) {
+		var e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text) e.textContent = text;
+		return e;
+	}
+
+	function buildCat() {
+		var nav = document.querySelector("#aside nav.category"), content = document.getElementById("content");
+		if (!nav || !content) return;
+		var header = document.getElementById("header"), reading = document.body.id === "tt-body-page" && header,
+			head = reading ? null : Array.prototype.find.call(content.querySelectorAll(".post-header"), function (h) {
+				return !h.closest(".featured-posts, .comments");
+			}),
+			title = head && head.querySelector("h1, h2"), row = head || el("div", "m-row"),
+			btn = el("button", "m-go"), panel = el("div", "m-cat"),
+			form = el("form", "m-find"), input = el("input"), submit = el("button"),
+			home = { parent: nav.parentNode, next: nav.nextSibling },
+			fresh = !!nav.querySelector('img[alt="N"]'), end, opener,
+			root = document.documentElement, last = window.scrollY, rise = 0, behind = [];
+
+
+		function scroll() {
+			var y = Math.max(0, window.scrollY);
+			rise = y < last ? rise + last - y : 0;
+			if (!panel.hidden || y <= 32 || rise >= 48) header.classList.remove("m-away");
+			else if (y > last) header.classList.add("m-away");
+			last = y;
+		}
+		function toggle(open, trigger) {
+			if (open) opener = trigger;
+			panel.hidden = !open;
+			btn.setAttribute("aria-expanded", String(open));
+			btn.setAttribute("aria-label", open ? "분류 닫기" : (fresh ? "분류 열기, 새 글 있음" : "분류 열기"));
+			if (reading) {
+				header.classList.remove("m-away");
+				root.classList.toggle("m-browsing", open);
+				behind.forEach(function (item) { item.inert = open; });
+				end.setAttribute("aria-expanded", String(open));
+				if (open) panel.scrollTop = 0;
+			}
+			if (open && trigger === end) btn.focus({ preventScroll: true });
+			if (!open && opener) {
+				opener.focus({ preventScroll: true });
+				if (!reading) row.scrollIntoView({ block: "nearest" });
+				opener = null;
+			}
+		}
+		function escape(e) {
+			if (!panel.hidden && e.key === "Escape") { e.preventDefault(); toggle(false); }
+		}
+		function control(button) {
+			button.type = "button";
+			button.setAttribute("aria-controls", "m-cat");
+			button.addEventListener("click", function () { toggle(panel.hidden, button); });
+		}
+		control(btn);
+		btn.appendChild(el("span", "m-lines"));
+		if (fresh) btn.appendChild(el("span", "m-dot"));
+		document.addEventListener("keydown", escape);
+
+		form.setAttribute("role", "search");
+		input.type = "search";
+		input.required = true;
+		input.placeholder = "검색";
+		input.setAttribute("aria-label", "블로그 검색");
+		submit.type = "submit";
+		submit.setAttribute("aria-label", "검색");
+		submit.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1"><circle cx="8.5" cy="8.5" r="6.5"/><path d="M13 13l5 5"/></svg>';
+		form.appendChild(input);
+		form.appendChild(submit);
+		form.addEventListener("submit", function (e) {
+			e.preventDefault();
+			var query = input.value.trim();
+			if (query) location.href = "/search/" + encodeURIComponent(query);
+		});
+		panel.id = "m-cat";
+		panel.appendChild(form);
+		panel.appendChild(nav);
+		row.classList.add("m-head");
+		if (!head) content.appendChild(row);
+		if (reading) {
+			root.classList.add("m-reading");
+			header.appendChild(btn);
+			header.parentNode.insertBefore(panel, header.nextSibling);
+			behind = Array.from(document.querySelectorAll("#container:not([inert]), #footer:not([inert])"));
+			end = el("button", "m-end", "분류 전체보기");
+			control(end);
+			row.appendChild(end);
+			window.addEventListener("scroll", scroll, { passive: true });
+		} else {
+			row.insertBefore(btn, title ? title.nextSibling : null);
+			row.parentNode.insertBefore(panel, row.nextSibling);
+		}
+		toggle(false);
+		undo.push(function () {
+			document.removeEventListener("keydown", escape);
+			if (reading) {
+				window.removeEventListener("scroll", scroll);
+				root.classList.remove("m-reading", "m-browsing");
+				header.classList.remove("m-away");
+				if (!panel.hidden) behind.forEach(function (item) { item.inert = false; });
+			}
+			home.parent.insertBefore(nav, home.next);
+			panel.remove();
+			btn.remove();
+			if (head) head.classList.remove("m-head"); else row.remove();
+		});
+	}
+
+	function wrapTables(entry) {
+		Array.prototype.forEach.call(entry.querySelectorAll("table"), function (t) {
+			if (t.closest(".another_category, .m-table")) return;
+			var cols = 0;
+			Array.prototype.forEach.call(t.rows, function (r) { cols = Math.max(cols, r.cells.length); });
+			if (cols < 5) return;
+			var box = el("div", "m-table");
+			t.parentNode.insertBefore(box, t);
+			box.appendChild(t);
+			frames.push(box);
+		});
+	}
+
+	/* 구독자 수: 홈에서만, 좁은 화면에서만 한 번 읽는다 */
+	function count() {
+		var line = document.querySelector(".m-profile .m-count");
+		if (counted || !line || document.body.id !== "tt-body-index" || !window.fetch) return;
+		counted = true;
+		fetch("/m/api/blog/info", { credentials: "same-origin" })
+			.then(function (r) { return r.json(); })
+			.then(function (d) {
+				var n = d && d.data && d.data.blogFollowerCount;
+				if (typeof n === "number") line.textContent = "구독자 " + n.toLocaleString("ko-KR");
+			})
+			.catch(function () {});
+	}
+
+	/* 구독하기: 티스토리가 화면마다 넣어 두는 구독 단추를 대신 누른다. 그 단추를 찾았을 때만 보이고, 상태 글자(구독하기/구독중)도 거기서 읽는다 */
+	function subscribe() {
+		var mine = document.querySelector(".m-profile .m-subscribe"), real = document.querySelector(".btn_subscription");
+		if (linked || !mine || !real) return;
+		linked = true;
+		var state = real.querySelector(".txt_state"), mirror = function () {
+			var t = state && state.textContent.replace(/\s+/g, " ").trim();
+			if (t) mine.textContent = t;
+		};
+		mine.addEventListener("click", function () { real.click(); });
+		if (state && window.MutationObserver) new MutationObserver(mirror).observe(state, { childList: true, characterData: true, subtree: true });
+		mirror();
+		mine.classList.add("is-ready");
+	}
+
+	function on() {
+		var entry = document.querySelector("#tt-body-page #content .entry-content");
+		if (!built) { built = true; buildCat(); }
+		if (entry && !frames.length) wrapTables(entry);
+		count();
+		subscribe();
+	}
+
+	function off() {
+		while (undo.length) undo.pop()();
+		built = false;
+		frames.forEach(function (box) { box.parentNode.insertBefore(box.firstChild, box); box.parentNode.removeChild(box); });
+		frames = [];
+	}
+
+	function sync() { if (mq.matches) on(); else off(); }
+	function start() {
+		if (mq.addEventListener) mq.addEventListener("change", sync); else if (mq.addListener) mq.addListener(sync);
+		sync();
+	}
+	/* 문서의 다른 스크립트가 끝난 뒤에 시작한다 */
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+</body>
+</html>
+

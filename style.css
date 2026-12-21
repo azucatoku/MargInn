@@ -1,0 +1,5041 @@
+@charset "utf-8";
+
+/*
+ *
+ * CSS CONTENTS:
+ *
+ * 01. Web Font
+ * 02. Type Selector Reset
+ * 03. Accessibility Navigation
+ * 04. Layout Selector
+ * 05. Components
+ * 06. Entry Content
+ * 07. Comment
+ * 08. Aside(sidebar)
+ * 09. ETC
+ * 10. Option(Color Type & List Type)
+ * 11. Retina Display
+ * 12. Media Screen
+ *
+ */
+
+/* Web Font Load */
+/* 로고와 프로필 이름은 Didact Gothic, 한글은 아리따 돋움, 대체 글꼴은 나눔고딕. */
+@import url('https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Nanum+Gothic&display=swap');
+
+/* 아리따 돋움 © 아모레퍼시픽. 웹폰트 제공 https://fonts.taedonn.com/post/Arita%2BDotum */
+@font-face {
+	font-family: 'Arita Dotum';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('https://cdn.jsdelivr.net/gh/fonts-archive/AritaDotum/AritaDotum-Medium.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Arita Dotum';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('https://cdn.jsdelivr.net/gh/fonts-archive/AritaDotum/AritaDotum-SemiBold.woff2') format('woff2');
+}
+
+/* 티스토리 본문에 직접 지정한 나눔고딕도 표시만 변경한다. */
+.entry-content [style*="font-family"][style*="Nanum Gothic" i],
+.entry-content [style*="font-family"][style*="NanumGothic" i],
+.entry-content [style*="font-family"][style*="나눔고딕"] {
+	font-family: 'Arita Dotum', 'Nanum Gothic', sans-serif !important;
+}
+b, strong:not(.profile-name), .entry-content b, .entry-content strong,
+.entry-content [style*="font-weight: bold" i], .entry-content [style*="font-weight:bold" i],
+.entry-content [style*="font-weight: 700"], .entry-content [style*="font-weight:700"] {
+	font-weight: 600 !important;
+}
+
+/* MargInn 디자인 토큰: 이 스킨에 새로 더한 요소(상단 메뉴, 대표 글, 글 목차, 다음 글 알림, 글 끝 목록)가 함께 쓰는 값.
+   강조색은 스킨 편집의 포인트컬러에서 변경한다. 아래 값은 옵션이 없을 때의 기본색이다. */
+:root {
+	--marginn-accent: #fe7433;      /* 현재 위치, 새 글, 표지와 모바일 홈의 빛 */
+	--marginn-main: #000000;        /* 흰 바탕에서 읽는 본문 기본색 */
+	--marginn-soft-black: #242424;  /* 다음 글 제목 등 선명하게 읽혀야 하는 보조 정보 */
+	--marginn-ink: #333;            /* 현재 메뉴와 마우스를 올린 글자 */
+	--marginn-label: var(--marginn-sub); /* 다음 글의 분류와 안내 문구 */
+	--marginn-text: #555;           /* 목차 현재 제목, 프로필 이름 */
+	--marginn-control: #666666;     /* 닫기 등 보조 조작 */
+	--marginn-sub: #777;            /* 덜 중요한 글자 */
+	--marginn-meta: #999;           /* 날짜·이름표 */
+	--marginn-quiet: #8c8c8c;       /* 조용한 글자와 조금 진한 표시(메뉴 글자, 목차 양 끝 선, 멈춤 기호) */
+	--marginn-mark: #c4c4c4;        /* 쉬고 있는 선과 점 */
+	--marginn-mark-hover: #757575;  /* 마우스를 올린 선, 초점 테두리 */
+	--marginn-hairline: #eee;       /* 구분선 */
+	--marginn-move-time: 0.3s;      /* 상태가 바뀌는 시간 */
+	--marginn-enter-time: 0.45s;    /* 새로 나타나는 시간 */
+	--marginn-move: var(--marginn-move-time) ease;    /* 상태가 바뀔 때의 움직임 */
+	--marginn-enter: var(--marginn-enter-time) ease;  /* 새로 나타날 때의 움직임 */
+}
+
+/* 표지의 갈회색 바탕과 결은 고정하고 오른쪽 빛만 강조색에서 가져온다. */
+:root {
+	--marginn-glow: radial-gradient(70% 150% at 96% 112%, var(--marginn-accent) -50%, transparent 75%);
+	--marginn-cover:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+		var(--marginn-glow),
+		radial-gradient(60% 130% at 30% -30%, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0) 70%),
+		linear-gradient(100deg, #45403e 0%, #554e4a 50%, #695b53 100%);
+}
+@supports (color: color-mix(in srgb, red, transparent)) {
+	:root {
+		--marginn-glow: radial-gradient(70% 150% at 96% 112%,
+			color-mix(in srgb, var(--marginn-accent) 58%, transparent) 0%,
+			color-mix(in srgb, color-mix(in srgb, var(--marginn-accent) 90%, white) 24%, transparent) 45%,
+			transparent 75%);
+	}
+}
+
+/* Type Selector Reset */
+body {
+	-webkit-text-size-adjust: 100%;
+	font-weight: 400;
+	font-family: 'Arita Dotum', 'Nanum Gothic', sans-serif;
+	font-size: 1em;
+	line-height: 1.25;
+	color: #555;
+}
+html, body {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	font-size: 100%;
+}
+div, dl, dt, dd, ul, ol, li, h1, h2, h3, h4, h5, h6, pre, code, form, fieldset, legend, input, textarea, p, blockquote, th, td, figure {
+	margin: 0;
+	padding: 0;
+}
+header, footer, section, article, aside, nav, hgroup, details, menu, figure, figcaption {
+	display: block;
+}
+button, input[type=submit], input[type=reset], input[type=button] {
+	overflow: visible;
+	cursor: pointer;
+}
+input[type=text], input[type=email], input[type=password], input[type=submit], textarea {
+	-webkit-appearance: none;
+}
+input, select, textarea, button {
+	font-family: 'Arita Dotum', 'Nanum Gothic', sans-serif;
+	font-size: 100%;
+	border-radius: 0;
+}
+button {
+	overflow: visible;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+ul li {
+	list-style: none;
+}
+img, fieldset {
+	border: none;
+	vertical-align: top;
+}
+hr {
+	display: none;
+}
+a, a:link {text-decoration:none; color:#555;}
+a:visited {text-decoration:none;}
+a:hover, a:focus {text-decoration:underline; color: #222;}
+a:active {text-decoration:none;}
+
+/* Accessibility Navigation */
+#acc-nav {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1000;
+	width: 100%;
+	height: 0;
+}
+#acc-nav a {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	margin-left: -1px;
+	margin-bottom: -1px;
+	text-align: center;
+	font-weight: 600;
+	font-size: 0.875em;
+	color: #000;
+	white-space: nowrap;
+}
+#acc-nav a:focus, #acc-nav a:hover, #acc-nav a:active {
+	width: 100%;
+	height: auto;
+	padding: 10px 0;
+	background: #000;
+	color: #fff;
+	z-index: 1000;
+}
+
+/* Layout Selector */
+#header {
+	border-bottom: 1px solid #eee;
+	
+}
+#header .inner {
+	position: relative;
+	max-width: 1080px;
+	margin: 0 auto;
+}
+#header h1,
+#header .blog-title {
+	padding: 23px 0 ;
+	font-family: 'Didact Gothic';
+	font-weight: 450;
+	font-size: 2em;
+	line-height: 38px;
+	letter-spacing: -0.2px;
+	color: #333;
+}
+#header h1 a,
+#header .blog-title a {
+	display: inline-block;
+	height: 38px;
+	text-decoration: none;
+	color: #333;
+	vertical-align: top;
+}
+#header h1 img,
+#header .blog-title img {
+	width: auto;
+	height: 32px;
+}
+
+#header .util {
+	position: absolute;
+	top: 24px;
+	right: 0;
+}
+#header .util .search {
+	position: relative;
+	float: left;
+	overflow: hidden;
+	width: 32px;
+	background-color: #fff;
+	box-sizing: border-box;
+	transition: width 0.5s;
+	-webkit-transition: width 0.5s;
+}
+#header .util .search:before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 20;
+	width: 32px;
+	height: 32px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	text-indent: -999em;
+	background: #fff url(./images/ico_package.png) no-repeat 0 0;
+	vertical-align: top;
+	box-sizing: border-box;
+	outline: none;
+	cursor: pointer;
+}
+#header .util .search input {
+	width: 32px;
+	height: 32px;
+	padding: 5px 15px;
+	border: 0;
+	background-color: transparent;
+	font-size: 0.875em;
+	line-height: 1;
+	outline: none;
+	box-sizing: border-box;
+}
+#header .util .search input:focus {
+	border-color: #484848;
+}
+#header .util .search input::placeholder {
+	color: #969696;
+}
+#header .util .search button {
+	position: absolute;
+	top: 1px;
+	right: 1px;
+	z-index: 10;
+	width: 30px;
+	height: 30px;
+	text-indent: -999em;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	background: #fff url(./images/ico_package.png) no-repeat -1px -1px;
+	vertical-align: top;
+	outline: none;
+}
+/* .on은 눌렀을 때 script.js가 붙인다. :focus-within은 Tab으로 들어왔을 때도 같은 모양으로 펼친다 */
+#header .util .search.on,
+#header .util .search:focus-within {width: 200px;}
+#header .util .search.on:before,
+#header .util .search:focus-within:before {content: none;}
+#header .util .search.on input,
+#header .util .search:focus-within input {
+	display: block;
+	width: 100%;
+	border: 1px solid #eee;
+	border-radius: 32px;
+}
+#header .util .search.on button,
+#header .util .search:focus-within button {border-color: transparent;}
+/* 키보드로 들어왔을 때는 입력란 테두리를 진하게 해서 초점이 어디 있는지 알린다 */
+#header .util .search input:focus-visible {
+	border-color: var(--marginn-mark-hover);
+}
+
+#header .util .profile {
+	position: relative;
+	float: left;
+	margin-left: 14px;
+}
+#header .util .profile button {
+	display: block;
+	overflow: hidden;
+	width: 32px;
+	height: 32px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+}
+#header .util .profile img {
+	width: 100%;
+	height: 100%;
+
+}
+#header .util .profile nav {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	z-index: 30;
+	width: 96px;
+	margin: 0 0 0 -48px;
+	padding-top: 12px;
+}
+#header .util .profile ul {
+	box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+}
+#header .util .profile ul li a {
+	display: block;
+	margin-top: -1px;
+	border: 1px solid #eee;
+	background-color: #fff;
+	text-align: center;
+	text-decoration: none;
+	font-size: 0.875em;
+	line-height: 2.3125rem;
+	color: #777;
+}
+#header .util .profile ul li a:focus,
+#header .util .profile ul li a:hover {
+	background-color: #fafafa;
+	color: #333;
+}
+#header .util .menu {
+	display: none;
+}
+#gnb {
+	height: 66px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-ms-overflow-style: none;
+}
+#gnb::-webkit-scrollbar {
+	display: none;
+}
+
+#gnb ul {
+	display: inline-block;
+	margin-left: -30px;
+	vertical-align: top;
+}
+#gnb ul li {
+	float: left;
+	padding: 0 26px;
+}
+/* 상단 메뉴: 글 목차와 같은 결. 글자는 연한 회색에 윤곽선 0.1px로 보통보다 아주 조금만 두껍게.
+   글자 아래에 가는 선이 있다. 평소에는 길이 0, 마우스를 올리면 왼쪽에서 글자 폭만큼 회색으로 자라고, 지금 화면에 해당하는 항목은 글자 폭만큼 주황.
+   지금 위치는 skin.html 끝의 스크립트가 붙이는 is-here로 정한다(script.js의 current는 홈이 늘 맞는 것으로 나와 쓰지 않는다) */
+#gnb ul li a {
+	position: relative;
+	display: block;
+	text-decoration: none;
+	padding: 22px 4px 24px;
+	color: var(--marginn-quiet);
+	-webkit-text-stroke: 0.1px currentColor;
+	transition: color var(--marginn-move);
+}
+#gnb ul li a:hover,
+#gnb ul li a:focus-visible,
+#gnb ul li.is-here a {
+	color: var(--marginn-ink);
+}
+#gnb ul li a:after {
+	content: "";
+	position: absolute;
+	bottom: 14px;
+	left: 4px;
+	width: 0;
+	height: 2px;
+	background-color: var(--marginn-mark);
+	transition: width var(--marginn-move), background-color var(--marginn-move);
+}
+#gnb ul li a:hover:after,
+#gnb ul li a:focus-visible:after {
+	width: calc(100% - 8px); /* 항목의 글자 폭(링크 폭에서 좌우 여백 4px씩 뺀 값) */
+	background-color: var(--marginn-mark-hover);
+}
+#gnb ul li.is-here a:after,
+#gnb ul li.is-here a:hover:after,
+#gnb ul li.is-here a:focus-visible:after {
+	width: calc(100% - 8px);
+	background-color: var(--marginn-accent); /* 지금 위치는 마우스를 올려도 주황 그대로 */
+}
+@media (prefers-reduced-motion: reduce) {
+	#gnb ul li a,
+	#gnb ul li a:after {
+		transition: none;
+	}
+}
+#container {
+	position: relative;
+}
+#container .content-wrap {
+	max-width: 1080px;
+	margin: 0 auto;
+	padding: 0 20px;
+}
+#container .content-wrap:before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	z-index: 10;
+	width: 1px;
+	height: 100%;
+	margin-left: 255px;
+	background-color: #eee;
+}
+#container .content-wrap:after {
+	content: "";
+	clear: both;
+	display: block;
+	height: 0;
+	visibility: hidden;
+}
+#content {
+	float: left;
+	width: 68.518518518518519%;
+	padding: 72px 0 60px;
+	box-sizing: border-box;
+}
+#content>.inner:after {
+	content: "";
+	clear: both;
+	display: block;
+	height: 0;
+	visibility: hidden;
+}
+
+#aside {
+	float: right;
+	width: 21.296296296296296%;
+	padding: 75px 0 32px;
+	box-sizing: border-box;
+}
+#aside .close,
+#aside .profile {
+	display: none;
+}
+
+#footer {
+	padding: 38px 0 28px;
+	border-top: 1px solid #eee;
+}
+#footer .inner {
+	position: relative;
+	max-width: 1080px;
+	margin: 0 auto;
+}
+#footer p {
+	margin-bottom: 10px;
+	font-size: 0.875em;
+	color: #777;
+}
+#footer .order-menu a {
+	display: inline-block;
+	margin-bottom: 23px;
+	font-size: 0.8125em;
+	vertical-align: middle;
+	color: #555;
+}
+#footer .order-menu a:hover,
+#footer .order-menu a:focus {
+	color: #333;
+}
+#footer .order-menu a:before {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 2px;
+	margin: 0 20px 2px 15px;
+	background-color: #d2d2d2;
+	vertical-align: middle;
+}
+#footer .order-menu a:first-child::before {
+	content: none;
+}
+#footer .page-top {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 30px;
+	height: 30px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	background: #fff url(./images/ico_package.png) no-repeat -100px -200px;
+	text-indent: -999em;
+}
+#footer .page-top:focus,
+#footer .page-top:hover {
+	background-color: #757575;
+	background-position-x: -150px;
+}
+
+#tt-body-index .main-slider {
+	display: block;
+}
+#tt-body-index #content {
+	padding-bottom:43px;
+}
+/* 공지 목록: 제목 뒤의 대표 그림과 어두운 덮개를 빼고 글자만 보인다.
+   그림 주소는 HTML의 style 속성으로 들어와서 !important로 눌러야 한다. 공지 글 하나를 열었을 때의 표지는 그대로다 */
+#tt-body-index .post-cover.notice {
+	height: auto;
+	background-color: transparent;
+	background-image: none !important;
+}
+#tt-body-index .post-cover.notice:before,
+#tt-body-index .post-cover.notice:after {
+	content: none;
+}
+#tt-body-index .post-cover.notice .inner {
+	padding-bottom: 0;
+}
+#tt-body-index .post-cover.notice h1,
+#tt-body-index .post-cover.notice h2 {
+	margin: 0;
+	font-size: 1.6875em;
+	line-height: 1.5;
+	color: #000;
+}
+#tt-body-index .post-cover.notice h1 a,
+#tt-body-index .post-cover.notice h2 a {
+	color: #000;
+}
+#tt-body-index .post-cover.notice .meta {
+	margin: 0 0 30px;
+	color: rgba(0,0,0,0.6);
+}
+#tt-body-page #container {
+	padding-top: 339px;
+}
+#tt-body-page.post-cover-hide #container {
+	padding-top: 0;
+}
+#tt-body-page .post-cover {
+	position: absolute;
+	top: -1px;
+	left: 0;
+	width: 100%;
+}
+#tt-body-tag .tags {
+	margin-top: 0;
+}
+
+/* Components */
+.btn, a.btn {
+	display: inline-block;
+	width: 100px;
+	height: 36px;
+	background-color: #c4c4c4;
+	text-align: center;
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 36px;
+	color: #fff;
+	vertical-align: middle;
+}
+.btn:hover {
+	background-color: #676767;
+}
+.main-slider {
+	display: none;
+	position: relative;
+	top: -1px;
+	z-index: 20;
+	overflow: hidden;
+	width: 100%;
+	background-color: #cbcbcb;
+}
+.main-slider ul {
+	position: relative;
+}
+.main-slider ul li {
+	display: table;
+	width: 100%;
+	height: 340px;
+	background-position: 50% 50%;
+	background-size: auto 100%;
+	background-repeat: no-repeat;
+	background-color: #fcfbf9;
+}
+.main-slider ul li a {
+	display: table;
+	width: 100%;
+	height: 100%;
+	text-decoration: none;
+	background-color: rgba(0,0,0,0.15);
+}
+.main-slider ul li .inner {
+	display: table-cell;
+	vertical-align: middle;
+}
+.main-slider ul li .box {
+	display: block;
+	max-width: 910px;
+	margin: 0 auto;
+	padding: 0 24px 6px;
+}
+.main-slider ul li .text {
+	display: block;
+	overflow: hidden;
+	max-width: 65%;
+	text-overflow: ellipsis;
+	font-weight: 300;
+	font-size: 2.125em;
+	line-height: 1.2352;
+	color: #fff;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+.main-slider ul li .btn {
+	display: block;
+	width: 118px;
+	height: 35px;
+	margin-top: 32px;
+	border-radius: 35px;
+	line-height: 35px;
+	background-color: #fff;
+	color: #555;
+}
+.main-slider ul li .btn:hover {
+	background-color: var(--marginn-accent);
+	color: #fff;
+}
+.main-slider .prev,
+.main-slider .next {
+	display: none;
+}
+.main-slider .paging {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 10;
+	margin-left: 447px;
+	transform: translateY(-50%);
+	-webkit-transform: translateY(-50%);
+	-ms-transform: translateY(-50%);
+}
+.main-slider .paging button {
+	display: block;
+	width: 8px;
+	height: 8px;
+	margin: 10px 0;
+	text-indent: -999em;
+	border-radius: 50%;
+	background-color: rgba(255,255,255,0.4);
+}
+.main-slider .paging .current {
+	background-color: rgba(255,255,255,1);
+}
+
+.cover-thumbnail-1 {
+	position: relative;
+	margin-bottom: 77px;
+}
+.cover-thumbnail-1 h2 {
+	margin-bottom: 19px;
+	font-weight: 500;
+	font-size: 1em;
+	color: #555;
+}
+.cover-thumbnail-1 ul {
+	display: inline-block;
+	width: 103.378378378378378%;
+	margin-left: -3.378378378378378%;
+	margin-bottom: -40px;
+	vertical-align: top;
+}
+.cover-thumbnail-1 ul li {
+	float: left;
+	width: 33.333333333333333%;
+	padding-left: 3.26797385620915%;
+	margin: 0 0 38px;
+	box-sizing: border-box;
+}
+.cover-thumbnail-1 ul li a {
+	display: block;
+	text-decoration: none;
+}
+.cover-thumbnail-1 ul li a:hover .title,
+.cover-thumbnail-1 ul li a:focus .title {
+	text-decoration: underline;
+}
+.cover-thumbnail-1 ul li figure {
+	display: block;
+	height: 0;
+	margin-bottom: 9px;
+	padding-bottom: 130.434782608695652%;
+	background-color: #f8f8f8;
+}
+.cover-thumbnail-1 ul li figure img {
+	width: 100%;
+	height: auto;
+}
+.cover-thumbnail-1 ul li .title {
+	display: block;
+	overflow: hidden;
+	width: 95%;
+	margin-bottom: 2px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	line-height: 1.75;
+}
+.cover-thumbnail-1 ul li .date {
+	display: block;
+	font-size: 0.75em;
+	color: #999;
+}
+.cover-thumbnail-1 .more {
+	position: absolute;
+	top: 4px;
+	right: 0;
+	font-weight: 300;
+	font-size: 0.875em;
+	color: #999;
+}
+
+.cover-thumbnail-2 {
+	position: relative;
+	overflow: hidden;
+	width: 100%;
+	margin-bottom: 77px;
+}
+.cover-thumbnail-2 h2 {
+	margin-bottom: 28px;
+	padding-bottom: 19px;
+	border-bottom: 1px solid #eee;
+	font-weight: 500;
+	font-size: 1em;
+	color: #555;
+}
+.cover-thumbnail-2 ul li {
+	overflow: hidden;
+	margin-top: 28px;
+}
+.cover-thumbnail-2 ul li a {
+	display: block;
+	text-decoration: none;
+}
+.cover-thumbnail-2 ul li a:hover .title,
+.cover-thumbnail-2 ul li a:focus .title {
+	text-decoration: underline;
+}
+.cover-thumbnail-2 ul li figure {
+	float: right;
+	width: 128px;
+	margin-left: 57px;
+}
+.cover-thumbnail-2 ul li figure img {
+	width: 100%;
+	height: auto;
+	border: 1px solid #f1f1f1;
+	box-sizing: border-box;
+}
+.cover-thumbnail-2 ul li .title {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 10px;
+	padding-top: 7px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 1.25em;
+	line-height: 1.4;
+}
+.cover-thumbnail-2 ul li .excerpt {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 20px;
+	text-overflow: ellipsis;
+	font-size: 0.875em;
+	line-height: 1.5rem;
+	color: #999;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+.cover-thumbnail-2 ul li .meta {
+	display: block;
+	font-size: 0.75em;
+	color: #999;
+}
+.cover-thumbnail-2 ul li .meta span:before {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 2px;
+	margin: 0 8px 0 5px;
+	background-color: #d2d2d2;
+	vertical-align: middle;
+}
+.cover-thumbnail-2 ul li .meta span:first-child:before {
+	content: none;
+}
+.cover-thumbnail-2 .more {
+	display: block;
+	width: 100%;
+	margin-top: 28px;
+	padding: 12px 0 11px;
+	border: 1px solid #eee;
+	text-align: center;
+	font-size: 0.875em;
+	color: #999;
+}
+
+.cover-thumbnail-3 {
+	position: relative;
+	margin-bottom: 77px;
+}
+.cover-thumbnail-3 h2 {
+	margin-bottom: 19px;
+	font-weight: 500;
+	font-size: 1em;
+	color: #555;
+}
+.cover-thumbnail-3 ul {
+	position: relative;
+	display: inline-block;
+	width: 103.378378378378378%;
+	margin-left: -3.378378378378378%;
+	margin-bottom: -25px;
+	vertical-align: top;
+}
+.cover-thumbnail-3 ul li {
+	float: left;
+	width: 20%;
+	margin-bottom: 22px;
+	padding-left: 3.26797385620915%;
+	box-sizing: border-box;
+}
+.cover-thumbnail-3 ul li a {
+	display: block;
+	text-decoration: none;
+}
+.cover-thumbnail-3 ul li a:hover .title,
+.cover-thumbnail-3 ul li a:focus .title {
+	text-decoration: underline;
+}
+.cover-thumbnail-3 ul li figure {
+	display: block;
+	width: 100%;
+	height: 0;
+	margin-bottom: 11px;
+	padding-bottom: 129.6875%;
+	background-color: #f8f8f8;
+}
+.cover-thumbnail-3 ul li figure img {
+	width: 100%;
+	height: auto;
+	border: 1px solid #f1f1f1;
+	box-sizing: border-box;
+}
+.cover-thumbnail-3 ul li .title {
+	display: block;
+	overflow: hidden;
+	width: 95%;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.8125em;
+	line-height: 1.4;
+}
+.cover-thumbnail-3 button {
+	position: absolute;
+	top: -1px;
+	width: 24px;
+	height: 24px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	background: url(./images/ico_package.png) no-repeat 0 -50px;
+	text-indent: -999em;
+	outline: none;
+}
+.cover-thumbnail-3 .prev {
+	right: 30px;
+}
+.cover-thumbnail-3 .next {
+	right: 0;
+	background-position-x: -50px;
+}
+.cover-thumbnail-3 button:focus,
+.cover-thumbnail-3 button:hover {
+	background-color: #757575;
+	background-position-y: -74px;
+}
+
+.cover-thumbnail-4 {
+	position: relative;
+	margin-bottom: 17px;
+}
+.cover-thumbnail-4 h2 {
+	margin-bottom: 19px;
+	font-weight: 500;
+	font-size: 1em;
+	color: #555;
+}
+.cover-thumbnail-4 ul {
+	position: relative;
+	display: inline-block;
+	width: 103.378378378378378%;
+	margin-left: -3.378378378378378%;
+	vertical-align: top;
+}
+.cover-thumbnail-4 ul li {
+	float: left;
+	width: 33.333333333333333%;
+	min-height: 283px;
+	padding-left: 3.26797385620915%;
+	margin: 0 0 55px;
+	box-sizing: border-box;
+}
+.cover-thumbnail-4 ul li a {
+	display: block;
+	text-decoration: none;
+}
+.cover-thumbnail-4 ul li a:hover .title,
+.cover-thumbnail-4 ul li a:focus .title {
+	text-decoration: underline;
+}
+.cover-thumbnail-4 ul li figure {
+	display: block;
+	width: 100%;
+	height: 0;
+	margin-bottom: 5px;
+	padding-bottom: 60.869565217391304%;
+	background-color: #f8f8f8;
+}
+.cover-thumbnail-4 ul li figure img {
+	width: 100%;
+	height: auto;
+}
+.cover-thumbnail-4 ul li .title {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 4px;
+	padding-top: 9px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	line-height: 1.4;
+}
+.cover-thumbnail-4 ul li .excerpt {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 15px;
+	text-overflow: ellipsis;
+	font-size: 0.8125em;
+	line-height: 1.5rem;
+	color: #999;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+.cover-thumbnail-4 ul li .meta {
+	display: block;
+	font-size: 0.75em;
+	color: #999;
+}
+.cover-thumbnail-4 ul li .meta span:before {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 2px;
+	margin: 7px 8px 9px 5px;
+	background-color: #d2d2d2;
+	vertical-align: top;
+}
+.cover-thumbnail-4 ul li .meta span:first-child:before {
+	content: none;
+}
+.cover-thumbnail-4 button {
+	position: absolute;
+	top: -1px;
+	width: 24px;
+	height: 24px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	background: url(./images/ico_package.png) no-repeat 0 -50px;
+	text-indent: -999em;
+	outline: none;
+}
+.cover-thumbnail-4 .prev {
+	right: 30px;
+}
+.cover-thumbnail-4 .next {
+	right: 0;
+	background-position-x: -50px;
+}
+.cover-thumbnail-4 button:focus,
+.cover-thumbnail-4 button:hover {
+	background-color: #757575;
+	background-position-y: -74px;
+}
+
+.cover-list {
+	position: relative;
+	overflow: hidden;
+	width: 100%;
+	margin-bottom: 42px;
+}
+.cover-list h2 {
+	margin-bottom: 35px;
+	padding-bottom: 19px;
+	border-bottom: 1px solid #eee;
+	font-weight: 500;
+	font-size: 1em;
+	color: #555;
+}
+.cover-list ul li {
+	overflow: hidden;
+	margin-bottom: 33px;
+}
+.cover-list ul li a {
+	display: block;
+	text-decoration: none;
+}
+.cover-list ul li a:hover .title,
+.cover-list ul li a:focus .title {
+	text-decoration: underline;
+}
+.cover-list ul li .title {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 6px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 1.25em;
+	line-height: 1.4;
+}
+.cover-list ul li .excerpt {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 18px;
+	text-overflow: ellipsis;
+	font-size: 0.875em;
+	line-height: 1.5rem;
+	color: #999;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+.cover-list ul li .date {
+	display: block;
+	font-size: 0.75em;
+	color: #999;
+}
+.cover-list .more {
+	position: absolute;
+	top: 4px;
+	right: 0;
+	font-weight: 300;
+	font-size: 0.875em;
+	color: #999;
+}
+
+.cover-event {
+	margin-bottom: 57px;
+}
+.cover-event h2 {
+	margin-bottom: 19px;
+	font-weight: 500;
+	font-size: 1em;
+	color: #555;
+}
+.cover-event ul {
+	display: inline-block;
+	width: 102.702702702702703%;
+	margin-left: -2.702702702702703%;
+	vertical-align: top;
+}
+.cover-event ul li {
+	float: left;
+	width: 50%;
+	padding-left: 2.631578947368421%;
+	margin: 0 0 20px;
+	box-sizing: border-box;
+}
+.cover-event ul li a {
+	position: relative;
+	display: block;
+	padding-bottom: 33.333333333333333%;
+	border: 1px solid #eee;
+	background-color: #757575;
+	background-repeat: no-repeat;
+	background-position: 50% 50%;
+	background-size: cover;
+	text-decoration: none;
+	color: #555;
+}
+.cover-event ul li a:hover,
+.cover-event ul li a:focus {
+	color: #333;
+}
+.cover-event ul li a:before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0,0,0,0.15);
+}
+.cover-event ul li .title {
+	position: absolute;
+	top: 15%;
+	left: 24px;
+	z-index: 30;
+	overflow: hidden;
+	max-width: 60%;
+	margin-bottom: 7px;
+	padding-top: 9px;
+	text-overflow: ellipsis;
+	line-height: 1.4;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	color: #fff;
+}
+.cover-event ul li .more {
+	position: absolute;
+	bottom: 20.833333333333333%;
+	left: 24px;
+	z-index: 30;
+	text-decoration: underline;
+	font-size: 0.875em;
+	color: rgba(255,255,255,0.6);
+}
+
+.post-cover {
+	position: relative;
+	z-index: 20;
+	display: table;
+	width: 100%;
+	height: 340px;
+	background-color: #cbcbcb;
+	background-position: 50% 50%;
+	background-size: cover;
+	box-sizing: border-box;
+}
+/* 글 표지 그림: 넓은 화면에서 그림이 화면 폭만큼 늘어나 위아래가 많이 잘리던 것을 막는다.
+   그림 주소는 HTML의 style 속성으로 .post-cover에 들어오므로 두 겹(:before, :after)이 그 배경을 물려받아 쓴다.
+   - :before  화면 전체 폭. 같은 그림을 흐리게 번지게 해서(초점이 나간 느낌) 바탕으로 깐다
+   - :after   가운데 960px까지만. 선명한 그림. 좌우 끝 160px은 서서히 투명해져 바탕과 이어진다
+   어두운 덮개(예전의 검정 25%)는 두 겹 모두 밝기 75%로 대신한다. 그림이 없는 표지는 예전과 같은 회색이다 */
+.post-cover {
+	clip-path: inset(0);
+}
+/* 흐린 바탕은 가장자리가 옅어지지 않도록 표지보다 48px씩 크게 깐다. 좌우로 삐져나온 만큼 가로 스크롤이 생기지 않게
+   글 화면의 본문 틀에서 잘라 낸다. overflow: clip을 모르는 옛 브라우저에서는 좌우를 표지 폭에 맞춘다 */
+#tt-body-page #container {
+	overflow-x: clip;
+}
+@supports not (overflow: clip) {
+	.post-cover:before {
+		right: 0 !important;
+		left: 0 !important;
+	}
+}
+.post-cover:before {
+	content: "";
+	position: absolute;
+	top: -48px;
+	right: -48px;
+	bottom: -48px;
+	left: -48px;
+	z-index: 0;
+	background: inherit;
+	filter: blur(24px) brightness(0.75);
+}
+.post-cover:after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 50%;
+	z-index: 1;
+	width: 100%;
+	max-width: 960px;
+	background: inherit;
+	background-color: transparent;
+	filter: brightness(0.75);
+	transform: translateX(-50%);
+}
+@media screen and (min-width: 900px) {
+	.post-cover:after {
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 160px, #000 calc(100% - 160px), transparent);
+		mask-image: linear-gradient(to right, transparent, #000 160px, #000 calc(100% - 160px), transparent);
+	}
+}
+/* 대표 이미지가 없거나 색 표지로 지정된 글 */
+#tt-body-page .post-cover:not(.picture) {background-image:var(--marginn-cover) !important;background-size:160px 160px,cover,cover,cover;background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+#tt-body-page .post-cover:not(.picture):before,#tt-body-page .post-cover:not(.picture):after {content:none}
+
+.post-cover .inner {
+	display: table-cell;
+	position: relative;
+	z-index: 10;
+	vertical-align: bottom;
+	padding-bottom: 78px;
+}
+.post-cover .category {
+	display: block;
+	max-width: 1080px;
+	margin: 0 auto 13px;
+	font-size: 0.875em;
+	color: #fff;
+}
+.post-cover h1,
+.post-cover h2 {
+	max-width: 1080px;
+	margin: 0 auto;
+	font-weight: 300;
+	font-size: 2.125em;
+	line-height: 1.2352;
+	color: #fff;
+}
+.post-cover a {
+	text-decoration: none;
+	color: #fff;
+}
+/* 표지의 분류 이름 링크: 모양은 글자 그대로, 마우스를 올리거나 초점이 가면 밑줄 */
+.post-cover .category a:hover,
+.post-cover .category a:focus {
+	text-decoration: underline;
+}
+.post-cover .meta {
+	display: block;
+	max-width: 1080px;
+	margin: 34px auto 0;
+	font-size: 0.875em;
+	color: rgba(255,255,255,0.6);
+}
+.post-cover .meta a {
+	color: rgba(255,255,255,0.6);
+}
+.post-cover .meta a:before,
+.post-cover .meta span:before {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 2px;
+	margin: 0 8px 0 4px;
+	background-color: rgba(255,255,255,0.6);
+	vertical-align: middle;
+}
+.post-cover .meta span:first-child:before {
+	content: none;
+}
+
+.post-header {padding-top: 4px;}
+.post-header h1,
+.post-header h2 {
+	margin-bottom: 18px;
+	font-size: 1em;
+	line-height: 1.375;
+}
+#tt-body-archive .post-header span:before {content: "'";}
+#tt-body-archive .post-header span:after {content: "' 에 등록된 글";}
+#tt-body-tag .post-header span:before {content: "#";}
+#tt-body-search .post-header span:before {content: "'";}
+#tt-body-search .post-header span:after {content: "'의 검색결과";}
+
+.post-header h1 em,
+.post-header h2 em {
+	margin-left: 7px;
+	font-style: normal;
+	color: var(--marginn-accent);
+}
+
+.post-item {
+	float: left;
+	width: 31.081081081081081%;
+	margin: 0 0 58px 3.378378378378378%;
+}
+.post-item:nth-child(3n+1) {
+	clear: both;
+	margin-left: 0;
+}
+.post-item a {
+	display: block;
+	text-decoration: none;
+}
+.post-item a:hover .title,
+.post-item a:focus .title {
+	text-decoration: underline;
+}
+.post-item .thum {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	width: 100%;
+	height: 0;
+	margin-bottom: 5px;
+	padding-bottom: 60.869565217391304%;
+	background-color: #f8f8f8;
+}
+.post-item .thum img {
+	width: 100%;
+	height: auto;
+	transform: translateY(-25%);
+	-webkit-transform: translateY(-25%);
+	-ms-transform: translateY(-25%);
+}
+.post-item .title {
+	display: block;
+	overflow: hidden;
+	max-width: 98%;
+	margin-bottom: 4px;
+	padding-top: 9px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	line-height: 1.4;
+}
+.post-item .excerpt {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	margin-bottom: 15px;
+	text-overflow: ellipsis;
+	font-size: 0.8125em;
+	line-height: 1.5rem;
+	color: #999;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+}
+.post-item .meta {
+	display: block;
+	font-size: 0.75em;
+	color: #999;
+}
+.post-item .meta span:before {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 2px;
+	margin: 0 8px 0 5px;
+	background-color: #d2d2d2;
+	vertical-align: middle;
+}
+.post-item .meta span:first-child:before {
+	content: none;
+}
+.post-item.protected .thum:before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 34px;
+	height: 47px;
+	margin: -24px 0 0 -17px;
+	background: url(./images/ico_package.png) no-repeat 0 -120px;
+	background-size: 120px auto;
+}
+
+.not-found {
+	display: block;
+	width: 100%;
+	margin-bottom: 35px;
+}
+.not-found li {
+	position: relative;
+	padding-left: 10px;
+	font-size: 0.9375em;
+	line-height: 2;
+	color: #999;
+}
+.not-found li:before {
+	content: "";
+	position: absolute;
+	top: 15px;
+	left: 0;
+	width: 2px;
+	height: 2px;
+	background-color: #999;
+}
+.not-found .tag,
+.not-found .category,
+.not-found .archive {
+	display: none;
+}
+#tt-body-tag .not-found ul,
+#tt-body-category .not-found ul,
+#tt-body-archive .not-found ul {display: none;}
+#tt-body-tag .not-found .tag,
+#tt-body-category .not-found .category,
+#tt-body-archive .not-found .archive {display: block;}
+
+.pagination {
+	margin-bottom: 60px;
+	text-align: center;
+}
+.pagination a {
+	display: inline-block;
+	margin: 0 12px;
+	font-size: 0.875em;
+	line-height: 1.5rem;
+	vertical-align: top;
+	color: #999;
+}
+.pagination .selected {
+	color: #333;
+}
+.pagination .prev,
+.pagination .next {
+	width: 22px;
+	height: 22px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	background: url(./images/ico_package.png) no-repeat 0 -50px;
+	text-indent: -999em;
+}
+.pagination .next {
+	background-position-x: -50px;
+}
+.pagination .view-more {
+	display: block;
+	margin: 0;
+	padding: 12px 0 11px;
+	border: 1px solid #eee;
+	text-align: center;
+	font-size: 0.875em;
+	color: #999;
+}
+
+.tags {
+	margin-bottom: 45px;
+	font-size: 0;
+}
+.tags:after {
+	content: "";
+	clear: both;
+	display: block;
+	height: 0;
+	visibility: hidden;
+}
+.tags h2 {
+	margin-bottom: 15px;
+	font-weight: 600;
+	font-size: 16px;
+}
+.tags a {
+	display: inline-block;
+	margin: 0 8px 12px 0;
+	padding: 0 17px;
+	border: 1px solid #eee;
+	border-radius: 32px;
+	font-size: 14px;
+	line-height: 30px;
+	vertical-align: middle;
+	color: #555;
+}
+.tags a:hover,
+.tags a:focus {
+	color: #333;
+}
+
+.page-nav {
+	margin: 52px 0 60px 0;
+	padding: 23px 0 20px;
+	border-top: 1px solid #eee;
+	border-bottom: 1px solid #eee;
+}
+.page-nav a {
+	display: block;
+	overflow: hidden;
+	padding-left: 58px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.875em;
+	line-height: 2.125rem;
+	color: #555;
+}
+.page-nav a:hover,
+.page-nav a:focus {
+	color: #333;
+}
+.page-nav a strong {
+	float: left;
+	width: 58px;
+	margin-left: -58px;
+	font-weight: 400;
+	color: #999;
+}
+.page-nav a strong:after {
+	content: "";
+	display: inline-block;
+	width: 1px;
+	height: 5px;
+	margin: 0 8px;
+	background: url(./images/ico_package.png) no-repeat -150px -50px;
+	vertical-align: middle;
+}
+
+.related-articles {
+	margin-bottom: 55px;
+}
+.related-articles h2 {
+	margin-bottom: 15px;
+	font-weight: 600;
+	font-size: 1em;
+}
+.related-articles ul {
+	display: inline-block;
+	width: 101.621621621621622%;
+	margin-left: -1.621621621621622%;
+	vertical-align: top;
+}
+.related-articles ul li {
+	float: left;
+	width: 25%;
+	padding-left: 1.621621621621622%;
+	box-sizing: border-box;
+}
+.related-articles ul li:first-child {
+	margin-left: 0;
+}
+.related-articles ul li a {
+	color: #555;
+}
+.related-articles ul li a:hover,
+.related-articles ul li a:focus {
+	color: #333;
+}
+.related-articles ul li figure {
+	display: block;
+	width: 100%;
+	height: 0;
+	margin-bottom: 9px;
+	padding-bottom: 68.181818181818182%;
+	background-color: #f8f8f8;
+}
+.related-articles ul li figure img {
+	width: 100%;
+	height: auto;
+}
+.related-articles ul li .title {
+	display: block;
+	overflow: hidden;
+	max-width: 95%;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.875em;
+	line-height: 1.4;
+}
+/* Entry Content */
+.entry-content h1 {
+	clear: both;
+	margin: 29px 0 22px;
+	font-size: 1.6875em;
+	line-height: 1.5;
+	color: #000;
+}
+.entry-content h2 {
+	clear: both;
+	margin: 29px 0 22px;
+	font-size: 1.5em;
+	line-height: 1.5;
+	color: #000;
+}
+.entry-content h3 {
+	clear: both;
+	margin: 29px 0 22px;
+	font-size: 1.3125em;
+	line-height: 1.5;
+	color: #000;
+	
+	border-style: solid;
+	border-width : 0px  0px  1px 15px; 
+	border-color: #757575; 
+	background-color: #fff; 
+	padding: 7px;
+}
+.entry-content h4 {
+	clear: both;
+	margin: 29px 0 22px;
+	font-weight: 400;
+	font-size: 1.125em;
+	line-height: 1.5;
+	color: #000;
+}
+.entry-content a {
+	color: var(--marginn-accent);
+}
+.entry-content p {
+	margin-bottom: 32px;
+	word-break: break-all;
+	font-size: 0.9375em;
+	line-height: 2;
+	color: #555;
+}
+.entry-content p img {
+	max-width: 100%;
+	height: auto;
+}
+.entry-content figure {
+	margin-top: 8px !important;
+}
+.entry-content hr {
+	display: block;
+	height: 0;
+	border: 0;
+	border-bottom: 1px solid #000;
+}
+.entry-content pre {
+	word-break:break-all;
+	white-space:pre-wrap;
+	word-wrap:break-word;
+}
+.entry-content ul {
+	list-style: disc;
+	margin-bottom: 22px;
+	padding: revert;
+}
+.entry-content ul li {
+	position: relative;
+	margin-bottom: 10px;
+	padding-left: 22px;
+	font-size: 0.9375em;
+	line-height: 1.5714;
+	color: #666;
+	text-indent: -22px;
+	list-style: inherit;
+}
+.entry-content ol {
+	list-style: decimal inside;
+	margin-bottom: 22px;
+}
+.entry-content ol li {
+	position: relative;
+	margin-bottom: 10px;
+	padding-left: 16px;
+	font-size: 0.9375em;
+	line-height: 1.5714;
+	color: #666;
+	text-indent: -15px;
+	list-style: inherit;
+}
+.entry-content img.alignleft {
+	float: left;
+	margin: 0 22px 22px 0;
+}
+.entry-content img.aligncenter {
+	display: block;
+	margin: 0 auto 22px;
+}
+.entry-content img.alignright {
+	float: right;
+	margin: 0 0 22px 22px;
+}
+.entry-content blockquote {
+	margin-bottom: 40px;
+	padding: 16px 20px;
+	border-left: 4px solid #e6e6e6;
+}
+.entry-content blockquote p {
+	margin: 22px 0 0;
+}
+.entry-content blockquote p:first-child {
+	margin-top: 0;
+}
+.entry-content table {
+	width:100%;
+	margin-bottom: 22px;
+	border: 1px solid #e6e6e6;
+	border-collapse: collapse;
+	text-align: center;
+	font-size: 0.9375em;
+	line-height: 1.5714;
+	color: #666;
+}
+.entry-content table thead th {
+	padding:7px 0 11px;
+	border-left: 1px solid #e6e6e6;
+}
+.entry-content table tbody td {
+	padding:7px 0 11px;
+	border-left: 1px solid #e6e6e6;
+	border-top: 1px solid #e6e6e6;
+}
+.entry-content input {
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid #e6e6e6;
+	font-size: 0.875em;
+	line-height: 1.25;
+	color: #666;
+	box-sizing: border-box;
+	vertical-align: middle;
+}
+.entry-content .entry-content .protected_form {
+	margin-bottom: 40px;
+	padding: 120px 0 200px;
+	border-bottom: 1px solid #7a583a;
+	text-align: center;
+}
+.entry-content .entry-content .protected_form input {
+	width: 200px;
+	margin-bottom: 10px;
+	vertical-align: top;
+}
+.entry-content .cap1 {
+	text-align: center;
+	font-size: 0.875em;
+	font-style: italic;
+}
+.entry-content .iframe-wrap {
+	position: relative;
+	height: 0;
+	padding-bottom: 56.25%;
+}
+.entry-content .iframe-wrap iframe {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.entry-content .protected_form {
+	display: block;
+	width: 100%;
+	padding: 98px 0 120px;
+	text-align: center;
+}
+.entry-content .protected_form h2 {
+	margin: 0 0 8px;
+	font-weight: 600;
+	font-size: 1.625em;
+	line-height: 2.125rem;
+	color: #555;
+}
+.entry-content .protected_form p {
+	margin-bottom: 34px;
+	font-weight: 300;
+	font-size: 1em;
+	line-height: 1.75;
+	color: #999;
+}
+.entry-content .protected_form input {
+	width: 183px;
+	padding: 0 23px;
+	border: 1px solid #eee;
+	font-size: 0.9125em;
+	line-height: 2.125rem;
+}
+.entry-content .protected_form input:focus {
+	border-color: #484848;
+}
+.entry-content .protected_form .btn {
+	margin-left: 5px;
+}
+
+/* Comment */
+.comments {
+	margin-bottom: 60px;
+}
+.comments h2 {
+	margin-bottom: 15px;
+	font-weight: 600;
+	font-size: 1em;
+}
+.comments h2 .count{
+	margin-left: 4px;
+	color: var(--marginn-accent);
+}
+.comment-list {
+	margin-bottom: 60px;
+	border-top: 1px solid #eee;
+}
+.comment-list ul li {
+	display: inline-block;
+	width: 100%;
+	padding: 32px 0 28px;
+	border-bottom: 1px solid #eee;
+	vertical-align: top;
+	box-sizing: border-box;
+}
+.comment-list .tt_more_preview_comments_wrap {
+	padding: 0;
+	border: 0;
+}
+.comment-list .tt_more_preview_comments_text {
+	display: block;
+	margin: -1px 0 0;
+	padding: 12px 0 11px;
+	border: 1px solid #eee;
+	text-align: center;
+	font-size: 0.875em;
+	color: #999;
+}
+.comment-list .tt_more_preview_comments_text:hover {
+	text-decoration: underline;
+}
+.comment-list ul li .author-meta {
+	position: relative;
+	margin-bottom: 7px;
+	padding: 2px 0 0 60px;
+	font-size: 0.8125em;
+	color: #999;
+}
+.comment-list ul li .author-meta a {
+	color: #999;
+}
+.comment-list ul li .author-meta a:before,
+.comment-list ul li .author-meta span:before {
+	content: "";
+	display: inline-block;
+	width: 2px;
+	height: 2px;
+	margin: 0 7px 0 5px;
+	background-color: #e3e3e3;
+	vertical-align: middle;
+}
+.comment-list ul li .author-meta .nickname {
+	font-weight: 600;
+	color: #555;
+}
+.comment-list ul li .author-meta .nickname a {
+	color: #555;
+}
+.comment-list ul li .author-meta .avatar {
+	float: left;
+	width: 46px;
+	margin: -2px 0 0 -60px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+}
+.comment-list ul li .author-meta .control {
+	position: absolute;
+	top: 0;
+	right: -9px;
+	border-bottom: 0;
+}
+.comment-list ul li .author-meta .control button {
+	content: "";
+	display: block;
+	width: 20px;
+	height: 20px;
+	background: url(./images/ico_package.png) no-repeat -141px 5px;
+	text-indent: -999em;
+}
+.comment-list ul li .author-meta .control .link {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: -65px;
+	width: 70px;
+	text-align: center;
+}
+.comment-list ul li .author-meta .control .link a {
+	display: block;
+	margin-top: -1px;
+	border: 1px solid #e0e0e0;
+	background-color: #fff;
+	text-decoration: none;
+	font-size: 0.875em;
+	line-height: 1.5rem;
+	color: #333;
+}
+.comment-list ul li .author-meta .control .link a:focus,
+.comment-list ul li .author-meta .control .link a:hover {
+	background-color: #fafafa;
+	color: #222;
+}
+.comment-list ul li .author-meta .nickname:before,
+.comment-list ul li .author-meta .nickname a:before,
+.comment-list ul li .author-meta .control:before,
+.comment-list ul li .author-meta .control a:before {
+	content: none;
+}
+.comment-list ul li p {
+	max-width: 85%;
+	padding: 0 0 0 60px;
+	font-size: 0.875em;
+	line-height: 1.3125rem;
+	color: #777;
+	box-sizing: border-box;
+}
+.comment-list ul li .reply {
+	display: inline-block;
+	margin-top: 10px;
+	font-size: 0.8125rem;
+	color: #999;
+}
+.comment-list ul li ul {
+	margin: 28px 0 -32px 0;
+	padding: 26px 0 21px;
+	border-top: 1px solid #eee;
+	background-color: #fafafa;
+}
+.comment-list ul li ul li {
+	padding: 14px 0 15px 60px;
+	border-bottom: 0;
+}
+.comment-list ul li ul li .author-meta {
+	margin-bottom: 8px;
+}
+.comment-list ul li ul li .author-meta .control {
+	right: 15px;
+}
+.comment-list ul li ul li .author-meta .avatar {
+	width: 42px;
+}
+.comment-list ul li ul li p {
+	max-width: 80%;
+}
+.comment-list ul li ul .tt_more_preview_comments_wrap {
+	display: block;
+}
+.comment-list ul li ul .tt_more_preview_comments_text {
+	margin-bottom: 16px;
+	border-top: 0;
+	border-left: 0;
+	border-right: 0;
+}
+.comment-list ul li ul .tt_more_preview_comments_text:first-child {
+	margin-top: -24px;
+	padding: 12px 0 11px;
+}
+
+.comment-form {
+	position: relative;
+	margin-bottom: 60px;
+}
+.comment-form .field {
+	overflow: hidden;
+	margin-bottom: -1px;
+	border: 1px solid #eee;
+}
+.comment-form .field input[type=text],
+.comment-form .field input[type=password] {
+	float: left;
+	width: 50%;
+	padding: 12px 16px;
+	border: 0;
+	border-left: 1px solid #eee;
+	font-size: 0.875em;
+	color: #777;
+	box-sizing: border-box;
+}
+.comment-form .field input:first-child {
+	border-left: 0;
+}
+.comment-form textarea {
+	display: block;
+	width: 100%;
+	margin-bottom: 20px;
+	padding: 16px 100px 16px 16px;
+	border: 1px solid #eee;
+	font-size: 0.875em;
+	color: #777;
+	box-sizing: border-box;
+	resize: none;
+}
+.comment-form input::-webkit-input-placeholder,
+.comment-form textarea::-webkit-input-placeholder {
+	color: #999;
+}
+.comment-form .secret {
+	position: absolute;
+	left: 0;
+	bottom: 8px;
+}
+/* 체크박스는 보이지 않게만 하고 키보드 초점은 받게 둔다(display:none이면 Tab으로 고를 수 없다) */
+.comment-form .secret input {
+	position: absolute;
+	width: 19px;
+	height: 18px;
+	margin: 0;
+	opacity: 0;
+}
+.comment-form .secret input:focus-visible + label:before {
+	border-color: #555;
+}
+.comment-form .secret label {
+	display: inline-block;
+	font-size: 0.8125em;
+	line-height: 1.25rem;
+	color: #666;
+	outline: none;
+	cursor: pointer;
+}
+.comment-form .secret label:before {
+	content: "";
+	display: inline-block;
+	width: 19px;
+	height: 18px;
+	margin-right: 12px;
+	border: 1px solid #e1e1e1;
+	vertical-align: top;
+	background-color: #fff;
+}
+.comment-form .secret input[type=checkbox]:checked+label:before {
+	background: url(./images/ico_package.png) no-repeat -47px 4px;
+}
+.comment-form .submit {
+	text-align: right;
+}
+.comment-form .submit button {
+	background-color: #333;
+	color: #fff;
+}
+.comment-form .submit button:hover,
+.comment-form .submit button:focus {
+	background-color: var(--marginn-accent);
+}
+
+/* Aside(sidebar) */
+.sidebar h2 {
+	margin-bottom: 7px;
+	font-weight: 500;
+	font-size: 0.875em;
+	color: #555;
+}
+.sidebar ul li {
+	padding: 4px 0 5px;
+	font-size: 0.8125em;
+	line-height: 1.25rem;
+	color: #777;
+}
+.sidebar ul li a {
+	color: #777;
+}
+.sidebar ul li a:hover {
+	color: #333;
+}
+.sidebar .sidebar-2 {
+	margin-top: 38px;
+	padding-top: 46px;
+	border-top: 1px solid #eee;
+}
+
+.sidebar .category {
+	margin-bottom: 36px;
+}
+.sidebar .category ul li {
+	padding: 0;
+	font-size: 0.875em;
+	font-weight: 600;
+}
+.sidebar .category ul li a {
+	color: #555;
+}
+.sidebar .category ul li a:hover {
+	color: #333;
+}
+/* 분류의 새 글 점. N 그림의 영역을 없애고 같은 자리의 여백에만 색을 칠한다.
+   PC 사이드바와 모바일 분류에서 같은 크기와 기준선을 쓴다. */
+nav.category a > img[alt="N"],
+nav.category a > img[src*="/category/new_ico_"] {
+	display: inline-block;
+	box-sizing: content-box;
+	width: 0;
+	height: 0;
+	padding: 3px !important;
+	margin-left: 2px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--marginn-accent);
+	vertical-align: calc(0.35em - 3px) !important;
+}
+.sidebar .category ul li ul {
+	padding-top: 8px;
+}
+.sidebar .category ul li ul li {
+	padding: 6px 0 7px;
+	font-weight: 400;
+	font-size: 1em;
+}
+.sidebar .category ul li ul li ul {
+	overflow: hidden;
+	margin-bottom: -4px;
+	padding-top: 6px;
+}
+.sidebar .category ul li ul li ul li {
+	position: relative;
+	padding: 3px 0 3px 9px;
+	/* border-left: 2px solid #eee; */
+	font-size: 0.8125rem;
+}
+.sidebar .category ul li ul li ul li:before {
+	content: "";
+	position: absolute;
+	bottom: 7px;
+	left: 0;
+	width: 2px;
+	height: 100%;
+	background-color: #eee;
+}
+.sidebar .category ul li ul li ul li:first-child:before {
+	top: 7px;
+	bottom: auto;
+}
+.sidebar .category ul li ul li ul li a {
+	color: #999;
+}
+.sidebar .notice {
+	margin-bottom: 37px;
+}
+.sidebar .recent-comment {
+	margin-bottom: 36px;
+}
+.sidebar .recent-comment ul li a {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.sidebar .post-list {
+	margin-bottom: 46px;
+}
+.sidebar .post-list h2 {
+	margin-bottom: 12px;
+}
+.sidebar .post-list ul li {
+	overflow: hidden;
+	margin-bottom: 18px;
+	padding: 0;
+}
+.sidebar .post-list ul li img {
+	float: right;
+	width: 58px;
+	height: 58px;
+	margin: 2px 0 0 20px;
+}
+.sidebar .post-list ul li a {
+	display: block;
+	overflow: hidden;
+	text-decoration: none;
+}
+.sidebar .post-list ul li a:hover .title {
+	text-decoration: underline;
+}
+.sidebar .post-list ul li .title {
+	display: block;
+	display: -webkit-box;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+.sidebar .post-list ul li .date {
+	display: block;
+	margin-top: 6px;
+	font-size: 0.75rem;
+	line-height: 1;
+}
+.sidebar .social-list {
+	margin-bottom: 46px;
+}
+.sidebar .social-list h2 {
+	margin-bottom: 18px;
+}
+.sidebar .social-list .tab-list {
+	overflow: hidden;
+	width: 100%;
+}
+.sidebar .social-list ul li {
+	margin-bottom: 15px;
+	padding: 0 0 0 48px;
+}
+.sidebar .social-list ul li a {
+	display: block;
+	text-decoration: none;
+}
+.sidebar .social-list ul li a:hover .text {
+	text-decoration: underline;
+}
+.sidebar .social-list ul li .avatar {
+	float: left;
+	overflow: hidden;
+	width: 40px;
+	height: 40px;
+	margin-left: -48px;
+	border-radius: 50%;
+}
+.sidebar .social-list ul li .title {
+	display: block;
+}
+.sidebar .social-list ul li .date {
+	display: block;
+	margin-top: 6px;
+	font-size: 0.75rem;
+	color: #777;
+}
+#aside .tags {
+	margin: 0 0 41px;
+	padding: 0;
+	font-size: 1em;
+}
+#aside .tags h2 {
+	margin-bottom: 8px;
+	font-size: 0.875em;
+}
+#aside .tags a {
+	float: none;
+	margin: 0 4px 0 0;
+	padding: 0;
+	border: 0;
+	font-size: 0.8125em;
+	line-height: 2;
+	color: #555;
+}
+#aside .tags a:after {
+	content: ", ";
+}
+#aside .tags a:last-child:after {
+	content: none;
+}
+#aside .tags a:hover,
+#aside .tags a:focus {
+	color: #333;
+}
+.sidebar .count {
+	margin-bottom: 46px;
+}
+.sidebar .count h2 {
+	margin-bottom: 3px;
+}
+.sidebar .count h2:before {
+	content: "";
+	display: block;
+	width: 17px;
+	height: 1px;
+	margin-bottom: 18px;
+	background-color: #555;
+}
+.sidebar .count p {
+	margin-bottom: 6px;
+	font-size: 0.8125em;
+	color: #777;
+}
+.sidebar .count .total {
+	margin-bottom: 12px;
+	font-weight: 600;
+	font-size: 1.875em;
+	color: #555;
+}
+.sidebar .social-channel {
+	margin-bottom: 48px;
+}
+.sidebar .social-channel ul {
+	overflow: hidden;
+	width: 100%;
+}
+.sidebar .social-channel ul li {
+	float: left;
+	margin-left: 10px;
+	padding: 0;
+}
+.sidebar .social-channel ul li:first-child {
+	margin-left: 0;
+}
+.sidebar .social-channel ul li a {
+	display: block;
+	width: 34px;
+	height: 34px;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	text-indent: -999em;
+	background: url(./images/ico_package.png) no-repeat 0 -100px;
+}
+.sidebar .social-channel ul li.youtube a {
+	background-position-x: -50px;
+}
+.sidebar .social-channel ul li.instagram a {
+	background-position-x: -100px;
+}
+.sidebar .social-channel ul li.twitter a {
+	background-position-x: -150px;
+}
+.sidebar .social-channel ul li a:focus,
+.sidebar .social-channel ul li a:hover {
+	background-color: #757575;
+	background-position-y: -150px;
+}
+.sidebar .tab-ui h2 a {
+	color: #999;
+}
+.sidebar .tab-ui h2 a.current {
+	color: #555;
+}
+.sidebar .tab-ui h2 a:before {
+	content: "";
+	display: inline-block;
+	width: 1px;
+	height: 5px;
+	margin: 0 10px;
+	vertical-align: middle;
+	background: url(./images/ico_package.png) no-repeat -100px -50px;
+}
+.sidebar .tab-ui h2 a:first-child:before {
+	content: none;
+}
+
+/* ETC */
+#dimmed {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 300;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0,0,0,0.6);
+}
+
+.mobile-menu {
+	overflow: hidden;
+	height: 100%;
+}
+
+.slide-wrap {
+	overflow: hidden;
+}
+
+/* Overwrite */
+/* [추가 3] '카테고리의 다른 글'(티스토리가 글 끝에 넣는 목록): 테두리 상자와 가운데 정렬 표를 풀고
+   위쪽 가는 선 하나, 왼쪽에 제목·오른쪽에 날짜인 줄 목록으로 다듬는다. 티스토리가 넣는 스타일이 !important라 여기도 !important를 쓴다.
+   글자색은 티스토리가 '.another_category_color_gray *'에 !important로 넣으므로 여기서도 !important로 다시 정한다.
+   되돌리려면 이 묶음(다음 .container_postbtn 앞까지)을 백업 style.css의 같은 자리(#content .another_category … td)로 바꾼다 */
+#content .another_category {
+	margin: 60px 0 57px !important;
+	padding: 28px 0 0 !important;
+	border: 0 !important;
+	border-top: 1px solid var(--marginn-hairline) !important;
+}
+#content .another_category h4 {
+	margin: 0 0 12px !important;
+	padding: 0 !important;
+	border-bottom: 0 !important;
+	font-size: 0.875em !important;
+	font-weight: 600;
+	color: var(--marginn-text) !important;
+}
+#content .another_category h4 a {
+	font-weight: 600 !important;
+	color: var(--marginn-text) !important;
+}
+#content .another_category table {
+	margin: 0 !important;
+	border: 0 !important;
+	text-align: left;
+}
+#content .another_category th,
+#content .another_category td {
+	border: 0 !important;
+}
+#content .another_category th {
+	overflow: hidden;
+	padding: 5px 16px 5px 0 !important;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.875rem !important;
+	line-height: 1.6;
+}
+#content .another_category th a {
+	color: var(--marginn-sub) !important;
+}
+#content .another_category th a:hover,
+#content .another_category th a:focus {
+	color: var(--marginn-ink) !important;
+}
+#content .another_category th a.current {
+	text-decoration: none !important;
+	font-weight: 600 !important;
+	color: var(--marginn-ink) !important;
+	border: 0 !important;
+}
+#content .another_category th span {
+	color: var(--marginn-mark) !important;
+}
+#content .another_category td {
+	padding: 5px 0 !important;
+	font-size: 0.75rem !important;
+	color: var(--marginn-meta) !important;
+}
+
+.container_postbtn {
+	margin: 53px 0 55px;
+	padding: 0 !important;
+}
+
+.absent_post:before {
+	content: "죄송합니다만 \A글을 찾지 못했습니다.";
+	display: block;
+	margin-bottom: 7px;
+	font-weight: 600;
+	font-size: 1.75em;
+	line-height: 1.285714285714286;
+	color: #555;
+	white-space: pre;
+}
+.absent_post {
+	padding: 98px 0 !important;
+	background: none !important;
+	font-weight: normal !important;
+	font-size: 1em !important;
+	line-height: 1.75;
+	color: #999 !important;
+}
+
+/* Option(Color Type & List Type) */
+.layout-aside-left #content {
+	float: right;
+}
+.layout-aside-left #aside {
+	float: left;
+	margin-left: 0;
+	padding: 80px 0;
+}
+.layout-aside-left #container .content-wrap:before {
+	margin-left: -256px;
+}
+
+.list-type-vertical .post-item {
+	margin-bottom: 38px;
+}
+.list-type-vertical .post-item .thum {
+	margin-bottom: 3px;
+	padding-bottom: 130.434782608695652%;
+}
+.list-type-vertical .post-item .thum img {
+	transform: translateY(0);
+	-webkit-transform: translateY(0);
+	-ms-transform: translateY(0);
+}
+.list-type-vertical .post-item .title {
+	margin-bottom: 5px;
+}
+.list-type-vertical .post-item .excerpt,
+.list-type-vertical .post-item .meta .comment {
+	display: none;
+}
+.list-type-vertical .post-item .meta span:before {
+	content: none;
+}
+
+.list-type-thumbnail .post-header {
+	margin-bottom: 28px;
+	padding-bottom: 18px;
+	border-bottom: 1px solid #eee;
+}
+.list-type-thumbnail .post-header h1,
+.list-type-thumbnail .post-header h2 {
+	margin-bottom: 0;
+}
+.list-type-thumbnail .post-item {
+	float: none;
+	overflow: hidden;
+	width: 100%;
+	margin: 0 0 28px;
+}
+.list-type-thumbnail .post-item .thum {
+	display: inline;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 0;
+}
+.list-type-thumbnail .post-item .thum img {
+	float: right;
+	width: 160px;
+	height: 160px;
+	margin-left: 57px;
+	border: 1px solid #f1f1f1;
+	transform: translateY(0);
+	-webkit-transform: translateY(0);
+	-ms-transform: translateY(0);
+}
+.list-type-thumbnail .post-item.protected .thum {
+	float: right;
+	width: 126px;
+	height: 166px;
+	margin-left: 57px;
+	border: 1px solid #f1f1f1;
+	background-color: #f8f8f8;
+}
+.list-type-thumbnail .post-item .title {
+	max-width: 95%;
+	margin-bottom: 12px;
+	padding-top: 7px;
+	font-size: 1.25em;
+}
+.list-type-thumbnail .post-item .excerpt {
+	overflow: hidden;
+	height: 3.75rem;
+	margin-bottom: 20px;
+	font-size: 0.875em;
+	line-height: 1.25rem;
+}
+.list-type-thumbnail .post-item .meta .comment {
+	display: none;
+}
+.list-type-thumbnail .post-item .meta span:before {
+	content: none;
+}
+
+.list-type-text .post-header {
+	margin-bottom: 38px;
+	padding-bottom: 18px;
+	border-bottom: 1px solid #eee;
+}
+.list-type-text .post-header h1,
+.list-type-text .post-header h2 {
+	margin-bottom: 0;
+}
+.list-type-text .post-item {
+	float: none;
+	overflow: hidden;
+	width: 100%;
+	margin: 0 0 35px;
+}
+.list-type-text .post-item .thum {
+	display: none;
+}
+.list-type-text .post-item .title {
+	max-width: 96%;
+	margin-bottom: 10px;
+	padding-top: 0;
+	font-size: 1em;
+}
+.list-type-text .post-item .excerpt {
+	max-width: 96%;
+	margin-bottom: 20px;
+	font-size: 0.875em;
+	line-height: 1.25rem;
+}
+.list-type-text .post-item .meta .comment {
+	display: none;
+}
+.list-type-text .post-item .meta span:before {
+	content: none;
+}
+.list-type-text .pagination {
+	margin-top: 36px;
+}
+
+/* Retina Display */
+@media  only screen and (-webkit-min-device-pixel-ratio:1.5) {
+	#header .util .search:before,
+	#header .util .search button,
+	#footer .page-top,
+	.cover-thumbnail-3 button,
+	.cover-thumbnail-4 button,
+	.page-nav a strong:after,
+	.entry-content .protected_form h2:before,
+	.comment-list ul li .author-meta .control button,
+	.comment-form .secret input[type=checkbox]:checked+label:before,
+	.sidebar .social-channel ul li a,
+	.sidebar .tab-ui h2 a:before {
+		background-image: url(./images/ico_package_2x.png);
+		background-size: 200px auto;
+	}
+	.post-item.protected .thum:before {
+		background-image: url(./images/ico_package_2x.png);
+		background-size: 120px auto;
+	}
+}
+
+/* Media Screen */
+@media screen and (max-width:1015px) {
+	#header h1,
+	#header .blog-title,
+	#footer {
+		padding-left: 24px;
+		padding-right: 24px;
+	}
+	#header .util {
+		right: 24px;
+	}
+	#header .util .profile nav {
+		left: auto;
+		right: 0;
+		margin: 0;
+	}
+	#gnb ul {
+		margin-left: -6px;
+	}
+	#container .content-wrap:before {
+		left: 72.7%;
+		margin-left: 0;
+	}
+	.layout-aside-left #container .content-wrap:before {
+		left: 27.3%;
+		margin-left: 0;
+	}
+	.main-slider .paging {
+		left: auto;
+		right: 20px;
+		margin-left: 0;
+	}
+	.cover-event ul li .title {
+		-webkit-line-clamp: 1;
+	}
+	.post-cover {
+		padding-left: 24px;
+		padding-right: 24px;
+	}
+}
+
+@media screen and (max-width:767px) {
+	#header h1,
+	#header .blog-title {
+		font-size: 1.4em;
+		position: relative;
+		z-index: 10;
+		padding: 24px;
+		background-color: #fff;
+	}
+	#header .util {
+		top: 0;
+		right: 0;
+		width: 100%;
+		padding: 24px 68px 24px 24px;
+		box-sizing: border-box;
+	}
+	#header .util .search {
+		float: right;
+	}
+	#header .util .search.on,
+	#header .util .search:focus-within {
+		z-index: 20;
+		width: 100%;
+	}
+	#header .util .search.on input,
+	#header .util .search:focus-within input {
+		float: right;
+		width: 100%;
+	}
+
+	#header .util .profile {
+		display: none;
+	}
+	#header .util .menu {
+		position: absolute;
+		top: 24px;
+		right: 24px;
+		z-index: 300;
+		display: inline-block;
+		width: 30px;
+		height: 30px;
+		border: 1px solid #eee;
+		border-radius: 50%;
+		text-indent: -999em;
+		outline: none;
+	}
+	#header .util .menu span,
+	#header .util .menu:before,
+	#header .util .menu:after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 16px;
+		height: 1px;
+		margin: 0 0 0 -8px;
+		background-color: #7f7f7f;
+		transition: transform .5s;
+		-webkit-transition: transform .5s;
+	}
+	#header .util .menu:before {
+		margin-top: -6px;
+	}
+	#header .util .menu:after {
+		margin-top: 6px;
+	}
+
+	#gnb {
+		height: 69px;
+	}
+	#gnb ul {
+		margin-left: 0;
+	}
+	#gnb ul li {
+		padding: 0 24px;
+	}
+	#gnb ul li a {
+		padding: 25px 0 24px;
+	}
+	/* 좁은 화면에서는 링크에 좌우 여백이 없다. 메뉴 아래 선도 글자 폭에 맞춘다 */
+	#gnb ul li a:after {
+		left: 0;
+	}
+	#gnb ul li a:hover:after,
+	#gnb ul li a:focus-visible:after,
+	#gnb ul li.is-here a:after {
+		width: 100%;
+	}
+
+	#container .content-wrap {
+		padding: 0;
+	}
+	#container .content-wrap:before {
+		content: none;
+	}
+	#content {
+		float: none;
+		width: auto;
+		padding: 34px 24px 40px;
+	}
+
+	#aside {
+		position: fixed;
+		top: 0;
+		right: -278px;
+		z-index: 400;
+		float: none;
+		overflow: auto;
+		width: 278px;
+		height: 100%;
+		padding: 94px 24px 40px;
+		background-color: #fff;
+		box-sizing: border-box;
+		transition: left .5s;
+		-webkit-transition: right .5s;
+	}
+	#aside .close {
+		position: absolute;
+		top: 24px;
+		right: 24px;
+		z-index: 300;
+		display: inline-block;
+		width: 30px;
+		height: 30px;
+		border: 1px solid #eee;
+		border-radius: 50%;
+		text-indent: -999em;
+		outline: none;
+	}
+	#aside .close span {display: none;}
+	#aside .close:before,
+	#aside .close:after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 16px;
+		height: 1px;
+		margin: 0 0 0 -8px;
+		background-color: #7f7f7f;
+	}
+	#aside .close:before {
+		transform: rotate(-45deg);
+	}
+	#aside .close:after {
+		transform: rotate(45deg);
+	}
+
+	#aside .profile {
+		display: block;
+		position: relative;
+		margin-bottom: -40px;
+	}
+	#aside .profile:before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: -24px;
+		z-index: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0 24px;
+		background-color: #f5f5f5;
+	}
+	#aside .profile ul {
+		position: relative;
+		z-index: 10;
+		text-align: center;
+	}
+	#aside .profile ul li {
+		display: inline-block;
+		padding: 16px 0 18px;
+		font-size: 0.875em;
+		color: #555;
+		vertical-align: middle;
+	}
+	#aside .profile ul li a {
+		display: inline-block;
+		vertical-align: middle;
+	}
+	#aside .profile ul li:before {
+		content: "";
+		display: inline-block;
+		width: 1px;
+		height: 7px;
+		margin: 0 20px 0 16px;
+		background: url(./images/ico_package_2x.png) -100px -50px;
+		background-size: 200px auto;
+		vertical-align: middle;
+	}
+	#aside .profile ul li:first-child:before {
+		content: none;
+	}
+
+	#footer {
+		padding: 32px 24px 26px;
+	}
+	#footer p {
+		margin-bottom: 11px;
+		font-size: 0.8125em;
+	}
+	#footer .order-menu {
+		margin-bottom: 29px;
+	}
+	#footer .order-menu a {
+		display: block;
+		margin-bottom: 0;
+		line-height: 1.75rem;
+	}
+	#footer .order-menu a:before {
+		content: none;
+	}
+
+	#tt-body-index #content {
+		padding: 0;
+	}
+	#tt-body-index #content>.inner {
+		padding: 0 24px;
+	}
+	#tt-body-index #content>.inner:first-child {
+		padding-top: 40px;
+	}
+	#tt-body-index.list-type-text #content>.inner:first-child {
+		padding-top: 36px;
+	}
+	#tt-body-index .pagination {
+		margin: 0 20px 40px;
+	}
+	#tt-body-page #content {
+		padding-left: 0;
+		padding-right: 0;
+	}
+	#tt-body-tag .tags,
+	#tt-body-guestbook #content {
+		padding-left: 0;
+		padding-right: 0;
+	}
+	#tt-body-guestbook .post-header {
+		margin: 0 24px 28px;
+	}
+
+	.layout-aside-left #aside {
+		padding: 80px 20px 40px;
+	}
+	.mobile-menu #aside {
+		right: 0;
+	}
+
+	.main-slider ul li {
+		height: 400px;
+	}
+	.main-slider ul li .inner {
+		padding-bottom: 40px;
+		vertical-align: bottom;
+	}
+	.main-slider ul li .text {
+		max-width: 100%;
+		font-weight: 300;
+		font-size: 1.75em;
+		line-height: 2.25rem;
+		-webkit-line-clamp: 3;
+	}
+	.main-slider ul li .btn {
+		margin-top: 15px;
+	}
+	.main-slider .paging {
+		top: 40px;
+		left: 0;
+		right: auto;
+		bottom: 20px;
+		width: 100%;
+		height: 8px;
+		padding: 0 19px;
+		text-align: left;
+		box-sizing: border-box;
+	}
+	.main-slider .paging button {
+		display: inline-block;
+		margin: 0 5px;
+		vertical-align: top;
+	}
+
+	.cover-thumbnail-1 {
+		margin-bottom: 40px;
+		padding: 36px 24px 7px;
+		border-top: 8px solid #f5f5f5;
+	}
+	.cover-thumbnail-1 h2 {
+		font-weight: 600;
+	}
+	.cover-thumbnail-1 .more {
+		top: 40px;
+		right: 24px;
+	}
+	.cover-thumbnail-1 ul {
+		display: block;
+		width: 100%;
+		margin-left: 0;
+		margin-bottom: -39px;
+	}
+	.cover-thumbnail-1 ul li {
+		float: none;
+		width: 100%;
+		margin-bottom: 30px;
+		padding-left: 0;
+	}
+	.cover-thumbnail-1 ul li .title {
+		margin-bottom: 4px;
+	}
+
+	.cover-thumbnail-2 {
+		width: auto;
+		margin: 0;
+		padding: 37px 24px 38px;
+		border-top: 8px solid #f5f5f5;
+	}
+	.cover-thumbnail-2 h2 {
+		font-weight: 600;
+	}
+	.cover-thumbnail-2 ul li figure {
+		width: 98px;
+		margin-left: 24px;
+	}
+	.cover-thumbnail-2 ul li .title {
+		margin-bottom: 7px;
+		padding-top: 3px;
+		font-size: 1.125em;
+	}
+	.cover-thumbnail-2 ul li .excerpt {
+		margin-bottom: 9px;
+	}
+
+	.cover-thumbnail-3 {
+		width: auto;
+		margin: 0;
+		padding: 37px 24px 15px;
+		border-top: 8px solid #f5f5f5;
+	}
+	.cover-thumbnail-3 h2 {
+		font-weight: 600;
+	}
+	.cover-thumbnail-3 .prev {
+		top: 37px;
+		right: 54px;
+	}
+	.cover-thumbnail-3 .next {
+		top: 37px;
+		right: 24px;
+	}
+	.cover-thumbnail-3 ul {
+		display: block;
+		width: auto;
+		margin-left: -16px;
+	}
+	.cover-thumbnail-3 ul li {
+		width: 50%;
+		padding-left: 16px;
+		box-sizing: border-box;
+	}
+
+	.cover-thumbnail-4 {
+		width: auto;
+		margin: 0;
+		padding: 37px 24px 9px;
+		border-top: 8px solid #f5f5f5;
+	}
+	.cover-thumbnail-4 h2 {
+		font-weight: 600;
+	}
+	.cover-thumbnail-4 .prev {
+		top: 37px;
+		right: 54px;
+	}
+	.cover-thumbnail-4 .next {
+		top: 37px;
+		right: 24px;
+	}
+	.cover-thumbnail-4 ul {
+		width: 100%;
+		margin-left: 0;
+	}
+	.cover-thumbnail-4 ul li {
+		width: 100%;
+		margin-bottom: 27px;
+		padding-left: 0;
+	}
+	.cover-thumbnail-4 ul li figure {
+		margin-bottom: 7px;
+	}
+	.cover-thumbnail-4 ul li .title {
+		margin-bottom: 8px;
+	}
+	.cover-thumbnail-4 ul li .excerpt {
+		margin-bottom: 12px;
+	}
+
+	.cover-list {
+		width: auto;
+		margin: 0;
+		padding: 37px 24px 12px;
+		border-top: 8px solid #f5f5f5;
+	}
+	.cover-list h2 {
+		margin-bottom: 28px;
+		font-weight: 600;
+	}
+	.cover-list .more {
+		top: 37px;
+		right: 24px
+	}
+	.cover-list ul li {
+		margin-bottom: 26px;
+	}
+	.cover-list ul li .title {
+		margin-bottom: 8px;
+		font-size: 1em;
+	}
+	.cover-list ul li .excerpt {
+		margin-bottom: 9px;
+		-webkit-line-clamp: 4;
+	}
+
+	.cover-event {
+		width: auto;
+		margin: 0;
+		padding: 37px 24px 24px;
+		border-top: 8px solid #f5f5f5;
+	}
+	.cover-event h2 {
+		font-weight: 600;
+	}
+	.cover-event ul {
+		display: block;
+		width: auto;
+		margin-left: 0;
+	}
+	.cover-event ul li {
+		float: none;
+		width: auto;
+		margin-bottom: 16px;
+		padding-left: 0;
+	}
+	.cover-event ul li a {
+		padding-bottom: 43.382352941176471%;
+	}
+	.cover-event ul li .title {
+		-webkit-line-clamp: 3;
+	}
+	.cover-event ul li .more {
+		display: none;
+	}
+
+	.cover-thumbnail-1:first-child {
+		border-top: 0;
+	}
+
+	.post-header {
+		padding-top: 2px;
+	}
+	.post-item {
+		float: none;
+		width: auto;
+		margin-left: 0;
+		margin-bottom: 30px;
+	}
+	.post-item .thum {
+		margin-bottom: 7px;
+	}
+	.post-item .title {
+		margin-bottom: 12px;
+	}
+	.post-item .excerpt {
+		margin-bottom: 12px;
+	}
+
+	.pagination {
+		margin-bottom: 0;
+	}
+	.pagination a {
+		margin: 0 5px;
+	}
+
+	.list-type-vertical .post-item {
+		margin-bottom: 30px;
+	}
+	.list-type-vertical .post-item .title {
+		margin-bottom: 7px;
+	}
+
+	.list-type-thumbnail .post-item .thum img {
+		width: 96px;
+		height: 96px;
+		margin-left: 25px;
+	}
+	.list-type-thumbnail .post-item .title {
+		margin-bottom: 9px;
+		padding-top: 3px;
+		font-size: 1.125em;
+	}
+	.list-type-thumbnail .post-item .excerpt {
+		margin-bottom: 11px;
+	}
+	.list-type-thumbnail .post-item.protected .thum {
+		width: 96px;
+		height: 128px;
+		margin-left: 25px;
+	}
+
+	.list-type-text .post-header {
+		margin-bottom: 28px;
+	}
+	.list-type-text .post-item {
+		margin-bottom: 26px;
+	}
+	.list-type-text .post-item .title {
+		margin-bottom: 10px;
+	}
+	.list-type-text .post-item .excerpt {
+		margin-bottom: 12px;
+		-webkit-line-clamp: 4;
+	}
+	.list-type-text .pagination {
+		margin-top: 30px;
+	}
+
+	.post-cover {
+		padding-left: 24px;
+		padding-right: 24px;
+	}
+	.post-cover .inner {
+		padding-bottom: 38px;
+		vertical-align: bottom;
+	}
+
+	.post-cover .inner > h1,
+	.post-cover .inner > h2 {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.post-cover .category {
+		margin-bottom: 13px;
+	}
+	.post-cover h1,
+	.post-cover h2 {
+		font-weight: 300;
+	}
+	.post-cover .meta {
+		margin-top: 33px;
+		font-size: 0.8125em;
+	}
+
+	.entry-content {
+		padding: 0 24px;
+	}
+	.entry-content p {
+		margin-bottom: 22px;
+		line-height: 1.625rem;
+	}
+	.entry-content figure {
+		margin-top: 6px !important;
+	}
+	.entry-content .protected_form input {
+		width: 163px;
+	}
+
+	#content .another_category {
+		margin: 40px 0 37px !important;
+	}
+
+	.container_postbtn {
+		margin: 35px 0 37px;
+	}
+
+	.tags {
+		margin-bottom: 25px;
+		padding: 0 24px;
+	}
+	.tags h2 {
+		margin-bottom: 19px;
+	}
+
+	.page-nav {
+		margin: 32px 24px 32px;
+		padding: 25px 0 25px;
+	}
+	.page-nav a {
+		line-height: 1.6875rem;
+	}
+
+	.related-articles {
+		margin-bottom: 21px;
+		padding: 0 24px;
+	}
+	.related-articles h2 {
+		margin-bottom: 19px;
+	}
+	.related-articles ul {
+		width: 103.571428571428571%;
+		margin-left: -3.571428571428571%;
+	}
+	.related-articles ul li {
+		width: 50%;
+		margin-bottom: 15px;
+		padding-left: 3.448275862068966%;
+	}
+	.related-articles ul li figure {
+		margin-bottom: 9px;
+	}
+	.related-articles ul li .title {
+		height: 2.8em;
+		white-space: normal;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+	}
+
+	.comments {
+		margin: 0;
+	}
+	.comments iframe {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+	}
+	.comments h2 {
+		margin: -3px 0 -1px;
+		padding: 0 24px;
+	}
+	.comment-list {
+		margin-bottom: 32px;
+		border: 0;
+	}
+	.comment-list>ul>.tt_more_preview_comments_wrap {
+		margin-top: 21px;
+		padding: 0 24px;
+	}
+	.comment-list ul li {
+		padding: 34px 0 28px;
+	}
+	.comment-list ul li .author-meta {
+		margin-bottom: 6px;
+		padding-right: 35px;
+	}
+	.comment-list ul li .author-meta .avatar {
+		width: 30px;
+		height: 30px;
+		margin-left: -42px;
+	}
+	.comment-list ul li .author-meta .nickname {
+		font-weight: 400;
+	}
+	.comment-list ul li .author-meta .control {
+		top: -2px;
+		right: 13px;
+	}
+	.comment-list ul li .author-meta,
+	.comment-list ul li p {
+		max-width: none;
+		padding: 0 66px;
+	}
+	.comment-list ul li ul {
+		margin-top: 27px;
+		padding: 19px 0 12px;
+	}
+	.comment-list ul li ul li {
+		padding: 15px 0 16px;
+	}
+	.comment-list ul li ul li p {
+		max-width: none;
+	}
+	.comment-list ul li ul li .author-meta {
+		margin-bottom: 6px;
+	}
+	.comment-list ul li ul li .author-meta .avatar {
+		width: 30px;
+	}
+	.comment-form {
+		margin-bottom: 40px;
+		padding: 0 24px;
+	}
+	.comment-form textarea {
+		padding-right: 32px;
+	}
+	.comment-form .secret {
+		left: 24px;
+	}
+
+	.layout-aside-left #content {
+		float: none;
+	}
+
+	#tt-body-index.promotion-mobile-hide .main-slider {
+		display: none;
+	}
+
+	#content .another_category th {
+		overflow: hidden;
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
+	}
+}
+
+@media screen and (max-width: 767px){
+	#tt-body-index .post-header {
+		padding-top: 36px;
+		padding-left: 24px;
+	}
+}
+
+.revenue_unit_wrap.position_list{
+	max-width: 740px;
+	margin: 30px auto
+}
+
+/* 티스토리 툴바에 의한 상단 여백 강제 제거 */
+body {
+    padding-top: 0 !important;
+}
+
+/* 광고 숨김: 광고를 쉬는 동안 옛 글 본문의 애드센스 칸과 티스토리가 넣는 광고 칸을 가린다.
+   ins 전체를 가리는 넓은 규칙이지만, 옛 글의 광고 코드를 글마다 정리하기 전에는 좁히거나 지우지 않는다
+   (지우면 예전 광고가 다시 보인다). 고칠 때는 추가승인필요.md의 순서를 따른다.
+   2026-12-20에 함께 지운 것: 중괄호가 잘못돼 한 번도 적용된 적 없는 .adadwrap 미디어 규칙,
+   스킨과 확인한 글 어디에도 없는 .header-ad-box 자리 확보 규칙(회색 100px 빈 상자). */
+.adsbygoogle, ins, [data-ad-slot], [data-tistory-react-app="NaverAd"] {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* 대표 글 (홈의 전체 글 위): 섬네일 줄 + 화살표 + 자동 넘김 + 위치 점
+   HTML은 글 목록(s_list) 안에 있어 개별 글 화면에는 없다. 홈이 아닌 목록 화면에서는 숨기고 스크립트가 지운다. */
+.featured-posts {
+	display: none;
+}
+#tt-body-index .featured-posts {
+	display: block;
+	margin-bottom: 50px;
+}
+.featured-posts .post-header {
+	position: relative;
+}
+/* 제목줄 오른쪽: 멈춤 단추 + 위치 점. 넘길 칸이 있을 때만 표시 */
+.featured-dots {
+	display: none;
+	position: absolute;
+	top: 12px;
+	right: 0;
+	margin: 0;
+	font-size: 0;
+	line-height: 0;
+}
+.featured-posts.has-nav .featured-dots {
+	display: block;
+}
+/* 위치 점: 대표 글 수만큼 찍고, 지금 보이는 칸만 주황 */
+.featured-dots span span {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-left: 6px;
+	border-radius: 50%;
+	background-color: var(--marginn-mark);
+	transition: background-color var(--marginn-move);
+}
+.featured-dots span span.on {
+	background-color: var(--marginn-accent);
+}
+/* 자동 넘김 멈춤/다시 시작 단추: 점과 같은 높이(6px)의 작은 기호. 누를 수 있는 넓이는 여백으로 24px까지 넓힌다 */
+.featured-toggle {
+	position: relative;
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin: -9px -3px -9px 0;
+	padding: 9px;
+	box-sizing: content-box;
+	vertical-align: top;
+	cursor: pointer;
+}
+.featured-toggle:before {
+	content: "";
+	position: absolute;
+	top: 9px;
+	left: 9px;
+	width: 2px;
+	height: 6px;
+	border-left: 2px solid var(--marginn-quiet);
+	border-right: 2px solid var(--marginn-quiet);
+}
+.featured-toggle.is-stopped:before {
+	width: 0;
+	height: 0;
+	border-top: 3px solid transparent;
+	border-bottom: 3px solid transparent;
+	border-left: 6px solid var(--marginn-quiet);
+	border-right: 0;
+}
+/* 마우스를 올리면 진한 회색 */
+.featured-toggle:hover:before,
+.featured-toggle:focus-visible:before {
+	border-left-color: var(--marginn-ink);
+	border-right-color: var(--marginn-ink);
+}
+.featured-toggle:focus-visible {
+	outline: 1px solid var(--marginn-mark-hover);
+	outline-offset: -5px;
+}
+.featured-viewport {
+	position: relative;
+}
+/* 섬네일 줄: 한 화면에 3칸, 넘치면 가로로 넘겨 봄. 칸 사이 간격은 여기 --featured-gap 한 곳에서만 정한다 */
+.featured-track {
+	--featured-gap: 24px;
+	display: flex;
+	gap: var(--featured-gap);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+.featured-track::-webkit-scrollbar {
+	display: none;
+}
+.featured-track li {
+	flex: 0 0 calc((100% - var(--featured-gap) * 2) / 3);
+	min-width: 0;
+	scroll-snap-align: start;
+}
+.featured-thum {
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 1 / 1;
+	border: 1px solid #f1f1f1;
+	box-sizing: border-box;
+}
+/* 초점 표시는 회색. 그림 위에서도 보이게 2px */
+.featured-thum:focus-visible {
+	outline: 2px solid var(--marginn-mark-hover);
+	outline-offset: -2px;
+}
+.featured-thum img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+/* 화살표: 커버(.cover-thumbnail-3)의 이전/다음 버튼과 같은 모양.
+   섬네일 줄에 마우스를 올렸거나 키보드 초점이 줄 안에 들어왔을 때 표시 */
+.featured-viewport button {
+	position: absolute;
+	top: 50%;
+	z-index: 10;
+	width: 24px;
+	height: 24px;
+	margin-top: -13px;
+	padding: 0;
+	border: 1px solid #eee;
+	border-radius: 50%;
+	background: #fff url(./images/ico_package.png) no-repeat 0 -50px;
+	text-indent: -999em;
+	overflow: hidden;
+	box-sizing: content-box;
+	cursor: pointer;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity var(--marginn-move);
+}
+.featured-posts.has-nav .featured-viewport:hover button,
+.featured-posts.has-nav .featured-viewport:focus-within button {
+	opacity: 1;
+	visibility: visible;
+}
+.featured-viewport .prev {
+	left: 10px;
+}
+.featured-viewport .next {
+	right: 10px;
+	background-position-x: -50px;
+}
+.featured-viewport button:focus,
+.featured-viewport button:hover {
+	background-color: #757575;
+	background-position-y: -74px;
+}
+@media only screen and (-webkit-min-device-pixel-ratio:1.5) {
+	.featured-viewport button {
+		background-image: url(./images/ico_package_2x.png);
+		background-size: 200px auto;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.featured-dots span span,
+	.featured-viewport button {
+		transition: none;
+	}
+}
+
+/* 홈(PC): 상단 배너와 본문 사이 여백 축소 (기존 본문 72px, 사이드바 75px) */
+@media screen and (min-width: 767.01px) {
+	#tt-body-index #content {
+		padding-top: 40px;
+	}
+	#tt-body-index #aside {
+		padding-top: 40px;
+	}
+}
+
+/* 강조색 통일: 스킨 기본 청록(#04beb8) 5곳을 사이드바 새 글 표시와 같은 강조색으로 바꿈
+   - .main-slider ul li .btn:hover (배경)
+   - .post-header h1 em, .post-header h2 em (글 개수)
+   - .entry-content a (본문 링크)
+   - .comments h2 .count (댓글 수)
+   - .comment-form .submit button:hover/focus (배경) */
+/* 티스토리 기본 스타일보다 우선하도록 글 링크와 댓글 표시에 같은 변수를 쓴다. */
+body .entry-content a,
+body .post-header h1 em,
+body .post-header h2 em,
+body .comments h2 .count {
+	color: var(--marginn-accent);
+}
+body .comment-form .submit button:hover,
+body .comment-form .submit button:focus {
+	background-color: var(--marginn-accent);
+}
+
+/* 사이드바 프로필 (분류 전체보기 위): 이름 + 소개 글, 사진 없음
+   이름은 본문 제목줄(대표 글/전체 글)과 같은 줄 높이에 놓고 한 단계 크게 */
+.sidebar .about-box {
+	/* 아래 구분선: 분류와 공지사항 사이 선(.sidebar-2 위쪽 선)과 같은 색·두께·여백 */
+	margin-bottom: 46px;
+	padding: 4px 0 38px;
+	border-bottom: 1px solid #eee;
+}
+.sidebar .profile-name {
+	display: block;
+	/* Didact Gothic: 블로그 제목과 같은 웹폰트. 굵기가 한 가지(400)뿐이라 윤곽선 0.3px로 보통보다 살짝만 두껍게(bold보다는 얇게) */
+	font-family: "Didact Gothic", sans-serif;
+	font-weight: 400;
+	-webkit-text-stroke: 0.3px currentColor;
+	font-size: 1.25em;
+	line-height: 22px;
+	color: #555;
+}
+.sidebar .profile-name a {
+	color: inherit;
+	text-decoration: none;
+}
+/* 마우스를 올리면 진한 글자 */
+.sidebar .profile-name a:hover,
+.sidebar .profile-name a:focus-visible {
+	color: var(--marginn-ink);
+}
+.sidebar .about-box p {
+	margin: 6px 0 0;
+	font-size: 0.75em;
+	word-break: keep-all;
+	line-height: 20px;
+	color: #999;
+}
+.sidebar .about-box .profile-motto {
+	margin-top: 14px;
+}
+
+/* 글 목차: 소제목마다 짧은 선 하나. 테두리 없이 선과 글자만 쓴다.
+   지금 읽는 곳은 선이 길어지고 주황. 평소에는 선만 보이고, 마우스가 목차 가까이에 오면(is-live)
+   지금 위치의 제목이 굵게, 바로 앞뒤 제목이 흐리게 나타난다. 다른 줄은 마우스를 올린 줄만 제목이 뜬다.
+   제목 뒤에는 바탕색을 깔지 않는다.
+   만드는 스크립트는 skin.html 끝에 있다 */
+.post-toc {
+	position: fixed;
+	top: 50%;
+	/* 링크 안쪽 여백을 빼서 선 끝을 다음 글 알림과 같은 축에 둔다. */
+	right: calc(var(--rail-end, 32px) - 10px);
+	width: 50px;
+	z-index: 50;
+	transform: translateY(-50%);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity var(--marginn-move), visibility var(--marginn-move-time);
+}
+.post-toc.is-on {
+	opacity: 1;
+	visibility: visible;
+}
+/* 목차에 접근할 때 제목을 먼저 펼친다. 스크롤 막대 쪽은 비워 둔다. */
+.post-toc::before {
+	content: "";
+	position: absolute;
+	inset: -18px -5px -18px -12px;
+	z-index: -1;
+}
+.post-toc ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.post-toc a {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	width: 100%;
+	height: var(--toc-row, 16px);
+	padding-right: 10px;
+	box-sizing: border-box;
+	text-decoration: none;
+	transition: height var(--marginn-move), opacity var(--marginn-move), visibility 0s;
+}
+/* 묶음에서 접어 둔 줄: 높이 0, 투명. 지금 위치 근처가 되면 높이와 투명도가 함께 풀리며 펴진다 */
+.post-toc li.off a {
+	height: 0;
+	opacity: 0;
+	visibility: hidden;
+	transition: height var(--marginn-move), opacity var(--marginn-move), visibility 0s var(--marginn-move-time);
+}
+/* 제목이 보이는 동안(is-live) 세 줄(지금 위치와 앞뒤)은 글자 높이만큼 벌린다 */
+.post-toc.is-live a.near,
+.post-toc:focus-within a.near {
+	height: 24px;
+}
+.post-toc.is-narrow a.near {
+	height: var(--toc-row, 16px);
+}
+/* 선: 평소 짧은 회색, 아래 단계 소제목은 더 짧게, 마우스를 올리면 조금, 지금 위치는 길게 주황 */
+.post-toc .m {
+	flex: none;
+	width: 14px;
+	height: 1px;
+	background-color: var(--marginn-mark);
+	transition: width var(--marginn-move), background-color var(--marginn-move);
+}
+.post-toc .sub .m {
+	width: 10px;
+}
+/* 맨 처음과 맨 끝은 보통 선보다 길고 지금 위치보다 짧게 표시한다. */
+.post-toc a.edge .m {
+	width: 20px;
+	background-color: var(--marginn-quiet);
+}
+.post-toc a:hover .m,
+.post-toc a:focus-visible .m {
+	width: 22px;
+	background-color: var(--marginn-mark-hover);
+}
+.post-toc a.on .m {
+	width: 32px;
+	height: 2px;
+	background-color: var(--marginn-accent);
+}
+.post-toc a:focus-visible {
+	outline: 1px solid var(--marginn-mark-hover);
+	outline-offset: -1px;
+}
+/* 제목: 지금 위치와 앞뒤(near) 줄만 선 왼쪽에 보인다. 바탕색 없이 글자만. 앞뒤 제목은 최대 250px.
+   보이고 사라질 때 끊기지 않도록 display 대신 투명도와 살짝 미는 움직임으로 바꾼다(선과 같은 0.3초) */
+.post-toc .t {
+	position: absolute;
+	top: 50%;
+	right: 100%;
+	box-sizing: border-box;
+	overflow: hidden;
+	max-width: min(250px, var(--toc-max, 250px));
+	margin-top: -12px;
+	padding: 0 5px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.875rem;
+	line-height: 24px;
+	color: var(--marginn-meta);
+	opacity: 0;
+	visibility: hidden;
+	transform: translateX(8px);
+	pointer-events: none;
+	transition: opacity var(--marginn-move), transform var(--marginn-move), color var(--marginn-move), font-size var(--marginn-move), visibility 0s var(--marginn-move-time);
+}
+.post-toc.is-live a.near .t,
+.post-toc:focus-within a.near .t {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity var(--marginn-move), transform var(--marginn-move), color var(--marginn-move), font-size var(--marginn-move), visibility 0s;
+}
+/* 지금 위치: 굵게, 크게, 될 수 있는 대로 끝까지. 다만 본문과 사이드바를 가르는 세로선은 넘지 않는다(--toc-max에서 말줄임) */
+/* 목차의 현재 제목은 굵기가 올라가므로 #555로 둔다. */
+.post-toc a.on .t {
+	z-index: 1;
+	max-width: var(--toc-max, 360px);
+	font-weight: 600;
+	font-size: 1rem;
+	color: var(--marginn-text);
+}
+.post-toc.is-narrow.is-live a.near .t,
+.post-toc.is-narrow:focus-within a.near .t {
+	opacity: 0;
+	visibility: hidden;
+}
+/* 좁은 창에서도 직접 가리킨 줄(마우스를 올리거나 초점이 간 줄)은 제목을 보인다 */
+.post-toc.is-narrow.is-live a.near:hover .t,
+.post-toc.is-narrow.is-live a.near:focus-visible .t,
+.post-toc.is-narrow:focus-within a.near:focus-visible .t {
+	opacity: 1;
+	visibility: visible;
+}
+/* 마우스를 올리거나 초점이 간 줄은 어느 줄이든 제목을 끝까지 띄운다 */
+.post-toc a:hover .t,
+.post-toc a:focus-visible .t,
+.post-toc.is-narrow a:hover .t,
+.post-toc.is-narrow a:focus-visible .t {
+	z-index: 2;
+	max-width: var(--toc-max, 360px);
+	color: var(--marginn-text);
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity var(--marginn-move), transform var(--marginn-move), color var(--marginn-move), font-size var(--marginn-move), visibility 0s;
+}
+.post-toc a.on:hover .t {
+	color: var(--marginn-text);
+}
+/* 동작 줄이기 설정에서는 움직임 없이 바로 바꾼다 */
+@media (prefers-reduced-motion: reduce) {
+	.post-toc,
+	.post-toc a,
+	.post-toc li.off a,
+	.post-toc .m,
+	.post-toc .t,
+	.post-toc a .t {
+		transition: none !important;
+	}
+}
+/* 사이드바를 왼쪽에 두는 옵션에서는 화면 오른쪽 끝이 본문 옆이 된다. 본문을 가리지 않도록 목차와 다음 글 알림을 띄우지 않는다 */
+.layout-aside-left .post-toc,
+.layout-aside-left .next-post {
+	display: none;
+}
+/* 목차로 이동했을 때 소제목이 화면 맨 위에 붙지 않게 */
+.entry-content h2,
+.entry-content h3,
+.entry-content h4 {
+	scroll-margin-top: 24px;
+}
+/* 좁은 화면(모바일 메뉴가 나오는 폭)에서는 목차를 띄우지 않는다 */
+@media screen and (max-width: 767px) {
+	.post-toc {
+		display: none;
+	}
+}
+
+/* [추가 4] 분류 설명: 분류 화면의 제목줄 아래 한 줄. 홈·검색·태그 목록에서는 블로그 설명이 들어오므로 숨긴다 */
+.post-header .list-desc {
+	display: none;
+	margin: 8px 0 0;
+	font-size: 0.8125em;
+	line-height: 1.6;
+	color: var(--marginn-meta);
+}
+#tt-body-category .post-header .list-desc {
+	display: block;
+}
+#tt-body-category .post-header .list-desc:empty {
+	display: none;
+}
+
+/* [추가 1] 다음 글 알림 (글 화면 오른쪽 아래, 구독 버튼 위): 상자 없이 글자만 띄운다.
+   테두리·둥근 모서리·그림자를 쓰지 않는다(경계 없는 형태). 사이드바 글자 위에 겹쳐도 읽히도록 흰 바탕만 깐다.
+   눈길은 움직임 하나로만 끈다: 아래에서 10px 떠오르며 서서히 나타난다. 색으로 더 강조하지 않는다.
+   글자는 화면 오른쪽 끝에 맞춘다(글 목차의 제목과 같은 방향). 폭은 스크립트가 본문과 사이드바 사이 세로선을 넘지 않게 정한다.
+   만드는 스크립트는 skin.html 끝에 있다 */
+.next-post {
+	position: fixed;
+	right: calc(var(--rail-end, 32px) - 12px);
+	bottom: 68px;
+	z-index: 60;
+	display: flex;
+	align-items: flex-start;
+	max-width: 300px;
+	padding: 4px 0 6px 12px;
+	background-color: #fff;
+	box-sizing: border-box;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(10px);
+	transition: opacity var(--marginn-enter), transform var(--marginn-enter), visibility 0s var(--marginn-enter-time);
+}
+.next-post.is-on {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity var(--marginn-enter), transform var(--marginn-enter), visibility 0s;
+}
+/* 세로선 오른쪽 자리가 150px도 안 되는 창에서는 띄우지 않는다(스크립트가 is-narrow를 붙인다) */
+.next-post.is-narrow {
+	display: none;
+}
+.next-post a {
+	display: block;
+	min-width: 0;
+	text-align: right;
+	text-decoration: none;
+}
+/* 이름표: 작은 회색 글자만 */
+.next-post .l {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 0.75em;
+	line-height: 24px;
+	color: var(--marginn-label);
+}
+.next-post .t {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	font-size: 0.875em;
+	line-height: 1.5;
+	color: var(--marginn-soft-black);
+	/* 제목의 획은 기존 0.25px를 유지한다 */
+	-webkit-text-stroke: 0.25px currentColor;
+}
+.next-post a:hover .t,
+.next-post a:focus-visible .t {
+	text-decoration: underline;
+}
+.next-post a:focus-visible {
+	outline: 1px solid var(--marginn-mark-hover);
+	outline-offset: 2px;
+}
+/* 닫기: 이름표와 같은 줄, 같은 높이 */
+.next-post button {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	margin-left: 6px;
+	font-size: 16px;
+	line-height: 24px;
+	color: var(--marginn-control);
+	cursor: pointer;
+	transition: color var(--marginn-move);
+}
+.next-post button:hover,
+.next-post button:focus-visible {
+	color: var(--marginn-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+	.next-post,
+	.next-post.is-on {
+		transform: none;
+		transition: none;
+	}
+	.next-post button {
+		transition: none;
+	}
+}
+@media screen and (max-width: 767px) {
+	.next-post {
+		display: none;
+	}
+}
+
+/* PC 전용. 브라우저 100%에서 보이는 치수를 기준으로 지정한다.
+   폰트와 미세한 선은 94%를 유지하고, 주요 길이만 5px 단위로 맞춘다. */
+@media screen and (min-width: 767.01px) {
+	:root {
+		--skin-scale: 0.94;
+		--frame: calc(1015px / var(--skin-scale));
+		--gutter: calc(20px / var(--skin-scale));
+		--canvas: min(var(--frame), 100% - 2 * var(--gutter));
+		--cover-height: calc(320px / var(--skin-scale));
+		--rail-end: calc(30px / var(--skin-scale) + max(0px, (100% - 1800px / var(--skin-scale)) / 2));
+	}
+	#wrap, .post-toc, .next-post {
+		zoom: var(--skin-scale);
+	}
+	/* 한 줄에 695 + 50 + 55 + 215. 좁은 창에서도 열과 세로선이 함께 줄어든다. */
+	#header .inner, #footer .inner, #container .content-wrap,
+	.post-cover :is(.category, h1, h2, .meta) {
+		width: var(--canvas);
+		max-width: none;
+		padding-inline: 0;
+		margin-inline: auto;
+	}
+	#header h1, #header .blog-title, #footer, .post-cover { padding-inline: 0; }
+	#header .util { right: 0; }
+	#header .util .profile nav { left: auto; right: 0; margin: 0; }
+	#gnb ul { margin-left: -30px; }
+	#content { width: calc(100% * 695 / 1015); }
+	#aside { width: calc(100% * 215 / 1015); }
+	#container .content-wrap:before {
+		left: calc(50% + var(--canvas) * 475 / 2030);
+		margin: 0;
+	}
+	.layout-aside-left #container .content-wrap:before {
+		left: calc(50% - var(--canvas) * 475 / 2030);
+		margin: 0;
+	}
+	/* 헤더의 두 줄은 80px와 60px. 검색·프로필 단추의 중심을 제목과 맞춘다. */
+	#header h1, #header .blog-title { padding-block: calc(40px / var(--skin-scale) - 19px); }
+	#header .util { top: calc(40px / var(--skin-scale) - 16px); }
+	#gnb { height: calc(60px / var(--skin-scale)); }
+	#gnb ul li a { padding-block: calc(30px / var(--skin-scale) - 10px); }
+	#header .util .search button:focus-visible {
+		outline: 1px solid var(--marginn-mark-hover);
+		outline-offset: -2px;
+	}
+	/* 홈 배너는 양쪽 여백을 뺀 글자와 인물이 좁은 PC 화면에도 들어오게 줄인다. */
+	.main-slider ul li { height: min(var(--cover-height), calc(30vw / var(--skin-scale))); }
+	#tt-body-page .post-cover { height: var(--cover-height); }
+	#tt-body-page:not(.post-cover-hide) #container { padding-top: calc(var(--cover-height) - 1px); }
+	.post-cover:after { max-width: calc(900px / var(--skin-scale)); }
+	.post-cover .inner { padding-bottom: calc(75px / var(--skin-scale)); }
+	.post-cover :is(h1, h2) {
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	/* 섬네일 215px 세 칸과 25px 간격 두 곳. */
+	.featured-track { --featured-gap: calc(25px / var(--skin-scale)); }
+	.sidebar .notice li a, .sidebar .post-list li .title {
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	.sidebar .notice li a {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+	}
+	.entry-content h3 {
+		margin: calc(40px / var(--skin-scale)) 0 var(--gutter);
+		padding: 0 0 calc(10px / var(--skin-scale));
+		border: 0;
+		border-bottom: 1px solid var(--marginn-hairline);
+	}
+	/* 제목만 줄이고 댓글 수와 날짜에는 자리를 남긴다. */
+	#content .another_category table { width: 100%; table-layout: fixed; }
+	#content .another_category th {
+		display: flex;
+		align-items: baseline;
+		padding-right: calc(15px / var(--skin-scale)) !important;
+	}
+	#content .another_category th a {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	#content .another_category th span { flex: none; }
+	#content .another_category td {
+		width: calc(80px / var(--skin-scale));
+		white-space: nowrap;
+		text-align: right;
+	}
+	.pagination :is(.prev, .next):not([href]), .pagination :is(.no-more-prev, .no-more-next) {
+		opacity: 0.35;
+		cursor: default;
+	}
+	.next-post { bottom: calc(65px / var(--skin-scale)); }
+	.post-toc { width: calc(55px / var(--skin-scale)); }
+	.post-toc .m { width: calc(16px / var(--skin-scale)); }
+	.post-toc .sub .m { width: calc(11px / var(--skin-scale)); }
+	.post-toc a.edge .m { width: calc(21px / var(--skin-scale)); }
+	.post-toc a:is(:hover, :focus-visible) .m { width: calc(27px / var(--skin-scale)); }
+	.post-toc a.on .m { width: calc(32px / var(--skin-scale)); }
+	.post-toc:not(.is-narrow):is(.is-live, :focus-within) a.near { height: calc(25px / var(--skin-scale)); }
+	.entry-content :is(h2, h3, h4) { scroll-margin-top: calc(25px / var(--skin-scale)); }
+	@media (max-height: 520px) {
+		.post-toc.is-on ~ .next-post { display: none; }
+	}
+}
+
+/* 본문 소제목 · 숫자와 영문은 Didact Gothic, 한글 번외 표기는 아리따 돋움 */
+.entry-content h3.marginn-numbered {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: calc(10px / var(--skin-scale, .94));
+  padding: 0;
+  border: 0;
+  color: var(--marginn-main);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.5;
+  margin-bottom: calc(15px / var(--skin-scale, .94));
+}
+.entry-content h3.marginn-numbered .marginn-no {
+  font: 400 19px/33px "Didact Gothic",sans-serif;
+  color: var(--marginn-sub);
+  position: relative;
+  top: -1px;
+  min-width: 1.1em;
+  text-align: left;
+  white-space: nowrap;
+}
+.entry-content h3.marginn-numbered .marginn-extra {
+  font-family: "Arita Dotum", sans-serif;
+  font-size: 17px;
+}
+.entry-content h3.marginn-numbered .marginn-name {
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* 디자인 지침 대조(2026-12-20) · PC 전용 */
+@media screen and (min-width: 767.01px) {
+	/* 초점 표시: 스킨이 만든 영역의 링크와 단추는 회색 테두리 하나로 맞춘다.
+	   :where()로 우선순위를 0에 두어 따로 정한 요소(대표 글, 목차, 알림, 검색)는 그대로 둔다.
+	   티스토리가 넣는 단추(공감, 구독, 댓글)는 건드리지 않는다 */
+	:where(#header, #gnb, #aside, #footer, .post-cover, .post-header, .post-item, .pagination, .tags, .another_category, .page-nav) :where(a, button):focus-visible {
+		outline: 1px solid var(--marginn-mark-hover);
+		outline-offset: 2px;
+	}
+	/* 검색창이 펼쳐지는 시간도 다른 상태 전환과 같게(0.3초) */
+	#header .util .search {
+		transition: width var(--marginn-move);
+	}
+}
+
+/* ==========================================================================
+   MargInn 모바일 (767px 이하 전용)
+   전략: 고르는 화면(홈, 분류)과 읽는 화면(글)은 하는 일이 다르다. 홈의 첫 화면은 표지다. 인상은 면으로 만들고, 구분은 띠 하나로만 한다.
+   덜어낸다. 화면에는 누구의 블로그인지, 무엇을 읽을지, 어디로 갈지, 읽기, 다음 글만 남긴다.
+   티스토리 모바일에서 순서와 비운 자리를 가져오고(머리 → 대표 글 → 분류 → 글 목록, 상단 메뉴와 서랍 없음),
+   모양은 디자인 지침을 따른다(상자·그림자 없이 여백과 가는 선, 주황은 지금 여기와 새 글에만).
+   - 모든 규칙은 아래 미디어 쿼리 하나 안에 있다. 768px 이상(PC)에는 한 줄도 닿지 않는다.
+   - 모바일 화면을 쓰지 않으려면 이 블록만 지운다.
+   - 모바일에만 보이는 요소: 홈 표지의 프로필(.m-profile), 대표 글의 제목(.featured-title)은 skin.html에 hidden으로 적어 두고
+     여기서만 보이게 한다. 분류 단추(.m-go)와 분류 판(.m-cat), 넓은 표의 틀(.m-table)은 스크립트가 767px 이하에서만 만든다.
+   - 구독하기는 짧은 선과 글자, 분류 단추와 닫기는 1px 선으로 표시한다.
+   - 글 화면은 표지 다음에 바로 본문이다. 표지와 본문 사이에 목차나 다른 글 목록을 두지 않는다.
+   ========================================================================== */
+@media screen and (max-width: 767px) {
+
+	/* 1. 머리말: 목록에는 이름과 검색, 글에는 이름과 분류. 상단 메뉴 줄과 서랍 단추는 두지 않는다 */
+	#header h1,
+	#header .blog-title {
+		padding: 17px 24px;
+		font-size: 1.25em;
+		line-height: 26px;
+	}
+	/* Book Club은 이름 링크의 높이를 38px로 고정해 둔다. 글자(26px) 아래에 12px이 더 남아 위아래 여백이 달라 보인다.
+	   높이를 글자에 맡겨 머리말을 60px로 하고 이름과 검색 동그라미를 같은 가운데에 둔다 */
+	#header h1 a,
+	#header .blog-title a {
+		height: auto;
+	}
+	#header .util {
+		padding: 14px 24px;
+	}
+	#header .util .menu,
+	#gnb {
+		display: none;
+	}
+
+	/* 2. 사이드바 서랍을 없앤다. 분류 목록만 남겨 글 흐름 안에 둔다(스크립트가 분류 줄로 접는다) */
+	#aside {
+		position: static;
+		overflow: visible;
+		width: auto;
+		height: auto;
+		padding: 0 24px;
+		transition: none;
+	}
+	#aside .close,
+	#aside .sidebar-2,
+	#aside .sidebar-1 > :not(.category) {
+		display: none;
+	}
+
+	/* 3. 홈 표지: 첫 화면은 안내판이 아니라 표지다. 면 하나, 이름 하나, 할 일 하나(구독).
+	      면은 추천 글 표지와 같은 갈회색 띠다(오른쪽 아래로 주황이 번진다). 홈과 글의 표지가 같은 면이라 어느 화면으로 들어와도 같은 블로그로 읽힌다.
+	      도구(검색, 프로필 사진)는 오른쪽 위 구석의 동그라미 둘. 배너는 모바일에서 쓰지 않는다 */
+	#tt-body-index .main-slider {
+		display: none;
+	}
+	#tt-body-index #header {
+		position: relative;
+		background-color: #554e4a;
+		background-image: var(--marginn-cover);
+		background-size: 160px 160px, cover, cover, cover;
+		background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+	}
+	#tt-body-index #header h1,
+	#tt-body-index #header .blog-title {
+		padding: 88px 24px 0;
+		background-color: transparent;
+		font-size: 40px;
+		line-height: 1.1;
+	}
+	#tt-body-index #header h1 a,
+	#tt-body-index #header .blog-title a {
+		display: inline-block;
+		width: fit-content;
+		max-width: 100%;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+		height: auto;
+		color: #fff;
+	}
+	#tt-body-index #header .util {
+		padding: 20px 68px 0 24px;
+	}
+	/* 검색 동그라미: Book Club의 검색 칸은 네모난 흰 바탕을 깔고 있다. 띠 위에서는 동그라미만 보이게 한다 */
+	#tt-body-index #header .util .search {
+		border-radius: 16px;
+		background-color: transparent;
+	}
+	#tt-body-index #header .util .search.on,
+	#tt-body-index #header .util .search:focus-within {
+		background-color: #fff;
+	}
+	/* 구독자 수(왼쪽)와 구독하기(오른쪽)를 한 줄에 둔다. 아래 목록의 '전체 글 573 … — 분류'와 같은 규칙이다:
+	   왼쪽은 무엇이 얼마나 있는지, 오른쪽은 누를 것 */
+	#tt-body-index .m-profile[hidden] {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 64px;
+		padding: 8px 24px 12px;
+		box-sizing: border-box;
+	}
+	/* 구독자 수: 숫자는 스크립트가 채운다. 줄의 높이를 미리 잡아 두어 숫자가 들어와도 아래가 밀리지 않는다 */
+	.m-profile .m-count {
+		min-height: 21px;
+		margin: 0;
+		font-size: 13px;
+		line-height: 21px;
+		color: rgba(255,255,255,0.75);
+	}
+	.m-profile .m-avatar {
+		position: absolute;
+		top: 20px;
+		right: 24px;
+		z-index: 20;
+		overflow: hidden;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+	}
+	.m-profile .m-avatar img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* 구독하기: 색을 채운 단추가 아니라 짧은 선과 글자 */
+	.m-profile .m-subscribe {
+		display: none;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 14px;
+		color: #fff;
+		-webkit-text-stroke: 0.25px currentColor;
+		cursor: pointer;
+	}
+	/* 티스토리의 구독 단추를 찾아 이은 뒤에만 보인다 */
+	.m-profile .m-subscribe.is-ready {
+		display: inline-flex;
+	}
+	.m-profile .m-subscribe:before {
+		content: "";
+		width: 16px;
+		height: 1px;
+		background-color: rgba(255,255,255,0.6);
+	}
+	.m-profile .m-avatar:focus-visible,
+	.m-profile .m-subscribe:focus-visible {
+		outline: 1px solid var(--marginn-mark);
+		outline-offset: 3px;
+	}
+
+	/* 4. 대표 글: 고른 세 편을 연한 띠 하나에 담는다. 그 아래 흰 바탕에서 최신 글이 흐른다.
+	      고른 글과 흐르는 글은 생김새가 같아서 모양으로 갈라야 한다. 틀(테두리·그림자·둥근 모서리) 대신 화면 폭의 띠로 가르고,
+	      제목은 목록과 같은 크기에 굵기만 한 단계 올린다(아리따 돋움 600) */
+	#tt-body-index .featured-posts {
+		margin-bottom: 0;
+		padding: 26px 0 14px;
+		background-color: #fcfbf9;
+	}
+	#tt-body-index .featured-posts .post-header {
+		margin: 0;
+		padding: 0 24px;
+		border: 0;
+	}
+	#tt-body-index .featured-posts .post-header h2 {
+		margin: 0 0 3px;
+		font-weight: 400;
+		font-size: 16px;
+		line-height: 22px;
+		color: var(--marginn-ink);
+	}
+	#tt-body-index .featured-posts .post-header em,
+	#tt-body-index .featured-posts .featured-dots,
+	#tt-body-index .featured-viewport button {
+		display: none;
+	}
+	.featured-viewport {
+		padding: 0 24px;
+	}
+	.featured-track {
+		display: block;
+		overflow: visible;
+	}
+	.featured-track li {
+		border-bottom: 1px solid var(--marginn-hairline);
+	}
+	.featured-track li:nth-child(3) {
+		border-bottom: 0;
+	}
+	.featured-track li:nth-child(n+4) {
+		display: none;
+	}
+	.featured-thum {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		overflow: visible;
+		min-height: 72px;
+		border: 0;
+		aspect-ratio: auto;
+		text-decoration: none;
+	}
+	.featured-thum img {
+		flex: none;
+		order: 2;
+		width: 52px;
+		height: 52px;
+		border: 1px solid #f1f1f1;
+		box-sizing: border-box;
+	}
+	.featured-thum .featured-title[hidden] {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		flex: 1;
+		overflow: hidden;
+		min-width: 0;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		font-weight: 600;
+		font-size: 16px;
+		line-height: 1.42;
+		color: var(--marginn-text);
+	}
+
+	/* 5. 분류는 목록 제목 옆 또는 글 머리말에서 연다. */
+	#content .m-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 16px;
+		min-height: 54px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-bottom: 1px solid var(--marginn-hairline);
+	}
+	#content .m-head h1,
+	#content .m-head h2 {
+		flex: 1;
+		overflow: hidden;
+		min-width: 0;
+		margin: 0;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-weight: 400;
+		font-size: 16px;
+		line-height: 1.4;
+		color: var(--marginn-ink);
+	}
+	#content .m-head .list-desc {
+		order: 3;
+		flex-basis: 100%;
+		margin: 0 0 12px;
+	}
+	#content .m-head em {
+		position: relative;
+		top: -1px;
+		font-size: 14px;
+		font-weight: 400;
+		color: var(--marginn-control);
+	}
+	.m-go, .m-find button {
+		position: relative;
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 44px;
+		height: 44px;
+		margin-right: -12px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--marginn-text);
+		cursor: pointer;
+	}
+	.m-lines, .m-lines:before, .m-lines:after {
+		width: 20px;
+		height: 1px;
+		background: currentColor;
+	}
+	.m-lines {
+		position: relative;
+		top: -.5px;
+	}
+	.m-lines:before, .m-lines:after {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: 0;
+		transform: translateY(-6px);
+	}
+	.m-lines:after { transform: translateY(6px); }
+	.m-go[aria-expanded="true"] { color: var(--marginn-soft-black); }
+	.m-go[aria-expanded="true"] .m-lines { background: transparent; }
+	.m-go[aria-expanded="true"] .m-lines:before { transform: rotate(45deg); }
+	.m-go[aria-expanded="true"] .m-lines:after { transform: rotate(-45deg); }
+	.m-go .m-dot {
+		position: absolute;
+		right: 3px;
+		top: 10px;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--marginn-accent);
+	}
+	.m-go[aria-expanded="true"] .m-dot, .m-cat[hidden] { display: none; }
+	.m-find {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 58px;
+		margin-bottom: 8px;
+		border-bottom: 1px solid var(--marginn-hairline);
+	}
+	.m-find input[type="search"] {
+		flex: 1;
+		min-width: 0;
+		height: 44px;
+		border: 0;
+		padding: 0;
+		font: inherit;
+		font-size: 16px;
+		color: var(--marginn-ink);
+		background: transparent;
+	}
+	.m-find input::placeholder { font-size: 15px; color: var(--marginn-control); opacity: 1; }
+	.m-find input::-webkit-search-cancel-button { display: none; }
+	.m-end {
+		min-height: 44px;
+		padding: 0;
+		font: inherit;
+		font-size: 15px;
+		color: var(--marginn-text);
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+
+	/* 글에서는 아래로 읽을 때 머리말을 감추고, 위로 돌아갈 때 다시 보인다. */
+	html.m-reading { scroll-padding-top: 52px; }
+	html.m-browsing { overflow: hidden; }
+	/* 표지 유무를 뒤늦게 판단해 글을 52px 당기지 않는다. 보호 글의 입력 폼만 머리말 아래로 내린다. */
+	.m-reading #tt-body-page:has(#content .protected_form) #wrap { padding-top: 52px; }
+	.m-reading #header {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 1001;
+		height: 52px;
+		box-sizing: border-box;
+		background: #fff;
+		border-bottom: 1px solid var(--marginn-hairline);
+		transition: transform .18s ease;
+	}
+	.m-reading #header.m-away:not(:has(:focus-visible)) { transform: translateY(-100%); }
+	.m-reading #header .util { display: none; }
+	.m-reading #header .blog-title {
+		padding: 13px 60px 12px 24px;
+		font-size: clamp(16px, 5.1vw, 20px);
+		letter-spacing: -.2px;
+	}
+	.m-reading #header .blog-title a {
+		display: block;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--marginn-ink);
+	}
+	.m-reading #header .m-go {
+		position: absolute;
+		z-index: 11;
+		top: 4px;
+		right: 24px;
+	}
+	.m-reading #tt-body-page .m-cat {
+		position: fixed;
+		inset: 52px 0 0;
+		z-index: 1000;
+		margin: 0;
+		padding: 0 24px env(safe-area-inset-bottom);
+		background: #fff;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	@media (max-width: 330px) {
+		.m-reading #header .blog-title { padding-left: 18px; }
+		.m-reading #header .m-go { right: 18px; }
+		.featured-thum { gap: 12px; }
+	}
+	.m-cat {
+		padding-top: 4px;
+		border-bottom: 1px solid var(--marginn-hairline);
+	}
+	/* 머리 줄과 그 아래 목록 사이의 간격. 판이 접혀 있어도 같다 */
+	#content .m-cat + * {
+		margin-top: 26px;
+	}
+	#tt-body-index #content .m-head,
+	#tt-body-index .m-cat,
+	#tt-body-page #content .m-head,
+	#tt-body-page .m-cat,
+	#tt-body-guestbook #content .m-head,
+	#tt-body-guestbook .m-cat {
+		margin-right: 24px;
+		margin-left: 24px;
+	}
+	/* 분류·태그·검색 목록에서는 머리 줄이 화면 맨 위에 온다. 본문 틀의 위 여백을 덜어 머리말 바로 아래에 붙인다 */
+	#tt-body-category #content > .m-head:first-child,
+	#tt-body-tag #content > .m-head:first-child,
+	#tt-body-search #content > .m-head:first-child,
+	#tt-body-archive #content > .m-head:first-child {
+		margin-top: -30px;
+	}
+	/* 글 끝의 분류 줄: 위쪽 선 하나만 둔다. 바로 아래 바닥글에 선이 있어 아래쪽 선은 긋지 않는다 */
+	#tt-body-page #content .m-row {
+		margin-top: 8px;
+		border-top: 1px solid var(--marginn-hairline);
+		border-bottom: 0;
+	}
+	:where(#header, .post-cover, .post-header, .post-item, .pagination, .tags, .another_category, .m-cat, .m-row) :where(a, button):focus-visible {
+		outline: 1px solid var(--marginn-mark-hover);
+		outline-offset: 2px;
+	}
+
+	/* 5-2. 분류 목록: 상위 분류는 한 줄에 하나, 하위 분류는 이어서 쓴다(한 줄에 하나씩 쓰면 화면 두 장 길이가 된다).
+	        지금 보는 분류만 주황. 새 글은 PC와 같은 주황 점 */
+	#m-cat nav.category {
+		margin: 0;
+		padding-bottom: 4px;
+	}
+	#m-cat nav.category ul li {
+		padding: 0;
+		font-weight: 400;
+		font-size: 16px;
+	}
+	#m-cat nav.category ul li:before {
+		content: none;
+	}
+	#m-cat nav.category ul li ul,
+	#m-cat nav.category ul li ul li ul {
+		overflow: visible;
+		margin: 0;
+		padding: 0;
+	}
+	#m-cat nav.category ul li a {
+		display: block;
+		text-decoration: none;
+		line-height: 44px;
+		color: var(--marginn-soft-black);
+	}
+	/* 상위 분류와 하위 분류가 섞여 보이지 않게 상위 분류 앞에 여백을 둔다 */
+	#m-cat nav.category .category_list > li + li {
+		margin-top: 8px;
+	}
+	#m-cat nav.category ul.sub_category_list {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 17px;
+		padding-bottom: 6px;
+	}
+	#m-cat nav.category ul.sub_category_list li {
+		font-size: 14px;
+	}
+	#m-cat nav.category ul.sub_category_list li a {
+		line-height: 38px;
+		color: var(--marginn-text);
+	}
+	/* 접힌 줄의 이름과 같은 '분류 전체보기' 링크는 한 번 더 보이지 않게 한다(HTML에는 남는다) */
+	#m-cat nav.category .tt_category > li > a.link_tit {
+		display: none;
+	}
+	#m-cat nav.category ul li.selected > a {
+		color: var(--marginn-accent);
+	}
+	.list-type-thumbnail .post-item .date { color: var(--marginn-control); }
+
+	/* 6. 글 목록: 제목 두 줄(뉴스 제목은 앞머리가 같아 한 줄로는 구별되지 않는다), 요약 두 줄, 정사각 섬네일 */
+	.post-item {
+		margin-bottom: 26px;
+	}
+	.post-item .title,
+	.list-type-thumbnail .post-item .title {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		max-width: none;
+		margin-bottom: 5px;
+		padding-top: 0;
+		white-space: normal;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		font-size: 16px;
+		line-height: 1.45;
+	}
+	.list-type-thumbnail .post-item .excerpt {
+		max-width: none;
+		height: auto;
+		margin-bottom: 6px;
+		-webkit-line-clamp: 2;
+		font-size: 13px;
+		line-height: 1.55;
+		/* PC에서는 날짜와 같은 연한 회색이다. 작은 화면에서는 흐려서 한 단계 진하게 하고 날짜와 구별한다 */
+		color: var(--marginn-control);
+	}
+	.list-type-thumbnail .post-item .thum img {
+		width: 76px;
+		height: 76px;
+		margin-left: 16px;
+	}
+
+	/* 7. 글 표지: 높이를 제목 길이에 맡긴다. 위아래 여백은 추천 글과 소식 글이 같다. 제목은 자르지 않는다.
+	      PC에서는 표지가 본문 위에 떠 있고 본문을 그 높이만큼 내리는데, 여기서는 표지를 글 흐름 안에 둔다 */
+	#tt-body-page #container {
+		padding-top: 0;
+	}
+	#tt-body-page #content {
+		padding-top: 0;
+	}
+	#tt-body-page .post-cover {
+		position: relative;
+		top: 0;
+		display: block;
+		height: auto;
+		margin-bottom: 30px;
+		padding: 52px 24px 24px;
+	}
+	/* 그림 표지는 PC보다 그림이 좁게 잘려 제목이 그림의 밝은 곳을 지난다. 밝기를 75%에서 60%로 낮춘다(색 띠 표지에는 이 두 겹이 없다) */
+	#tt-body-page .post-cover:before {
+		filter: blur(24px) brightness(0.6);
+	}
+	#tt-body-page .post-cover:after {
+		filter: brightness(0.6);
+	}
+	#tt-body-page .post-cover .inner {
+		display: block;
+		padding-bottom: 0;
+	}
+	#tt-body-page .post-cover .inner > h1,
+	#tt-body-page .post-cover .inner > h2 {
+		display: block;
+		overflow: visible;
+		word-break: keep-all;
+		overflow-wrap: break-word;
+		font-weight: 400;
+		font-size: 27px;
+		line-height: 1.38;
+		/* 마지막 줄에 낱말 하나만 남지 않게 한다. 이 속성을 모르는 브라우저에서는 평소대로 줄이 바뀐다 */
+		text-wrap: pretty;
+	}
+	#tt-body-page .post-cover .category {
+		margin-bottom: 9px;
+		font-size: 12px;
+	}
+	#tt-body-page .post-cover .meta {
+		margin-top: 15px;
+		font-size: 12px;
+	}
+	/* 글쓴이는 한 사람이므로 날짜만 둔다 */
+	#tt-body-page .post-cover .meta .author {
+		display: none;
+	}
+	#tt-body-page .post-cover .meta .date:before {
+		content: none;
+	}
+
+	/* 8. 본문: 16px, 줄 간격 1.8, 낱말 단위 줄바꿈.
+	      16px은 티스토리 편집기의 '본문 1'과 같은 크기다. 옛 추천 글은 '본문 2'(size14, 13.92px)로 적혀 있어 휴대전화에서 작다. 같은 크기로 올린다.
+	      글자색은 디자인 지침의 본문 기본색(--marginn-main). 글 안에서 직접 지정한 색(점수, 링크)은 그대로다 */
+	#content .entry-content p,
+	#content .entry-content li,
+	#content .entry-content h2,
+	#content .entry-content h4,
+	#content .entry-content blockquote,
+	#content .entry-content figcaption {
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+	#content .entry-content p,
+	#content .entry-content p[data-ke-size="size14"],
+	#content .entry-content p[data-ke-size="size16"] {
+		font-size: 16px;
+		line-height: 1.8;
+		color: var(--marginn-main);
+	}
+	#content .entry-content p[data-ke-size="size18"] {
+		font-size: 17px;
+		line-height: 1.75;
+	}
+	#content .entry-content li {
+		line-height: 1.75;
+	}
+
+	/* 9. 소제목: PC 22px → 19px. 번호 칸과 제목의 맞춤은 PC와 같다 */
+	#content .entry-content h2 {
+		margin-top: 44px;
+		font-size: 21px;
+		line-height: 1.45;
+	}
+	#content .entry-content h3.marginn-numbered {
+		column-gap: 8px;
+		margin-top: 44px;
+		margin-bottom: 14px;
+		font-size: 19px;
+		line-height: 1.47;
+	}
+	#content .entry-content h3.marginn-numbered .marginn-no:not(.marginn-extra) {
+		top: -2px;
+		font-size: 16px;
+		line-height: 28px;
+	}
+	#content .entry-content h3.marginn-numbered .marginn-extra {
+		font-size: 14px;
+	}
+
+	/* 10. 넓은 표(5칸 이상): 칸을 구겨 넣지 않고 표만 가로로 넘겨 본다. 틀은 스크립트가 씌운다 */
+	.m-table {
+		overflow-x: auto;
+		margin: 0 -24px 22px;
+		padding: 0 24px;
+		-webkit-overflow-scrolling: touch;
+	}
+	.m-table table {
+		min-width: 560px;
+		margin-bottom: 0;
+	}
+
+	/* 11. 글 끝: '카테고리의 다른 글'이 있으면 같은 일을 하는 관련글 격자는 두지 않는다 */
+	#content:has(.another_category) .related-articles {
+		display: none;
+	}
+
+	@media (max-height: 700px) {
+		#tt-body-index #header h1,
+		#tt-body-index #header .blog-title {
+			padding-top: 64px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.m-reading #header {
+			transition: none;
+		}
+	}
+}
+
+/* MargInn 표지 */
+
+/* ── 0. 표지의 갈회색 바탕 ────────────────────────────────────
+   style.css 앞쪽의 --marginn-cover는 갈회색(#45403e → #554e4a → #695b53)을 고정해 두어, 포인트 컬러를 바꾸면 바탕만 누렇게 남았다.
+   중립 회색에 포인트 컬러를 조금 섞은 색으로 바꾼다. 주황일 때는 전과 같은 색이다. 휴대전화 홈과 색 표지가 이 값을 쓴다. */
+@supports (color: color-mix(in srgb, red, transparent)) {
+	:root {
+		--marginn-cover:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+			var(--marginn-glow),
+			radial-gradient(60% 130% at 30% -30%, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0) 70%),
+			linear-gradient(100deg,
+				color-mix(in srgb, var(--marginn-accent) 3%, #3f3e3e) 0%,
+				color-mix(in srgb, var(--marginn-accent) 5%, #4c4c4b) 50%,
+				color-mix(in srgb, var(--marginn-accent) 10%, #585857) 100%);
+	}
+}
+
+@media screen and (min-width:767.01px){#gnb{display:none}}
+/* MargInn · PC 홈 */
+#gateway, .featured-posts[hidden] { display:none !important }
+@media screen and (min-width:767.01px) {
+	#tt-body-index #header {position:absolute; inset:0 0 auto; z-index:25; background:none; border:0}
+	#tt-body-index #header .blog-title a {color:white}
+	#tt-body-index #header .util .search {display:none}
+	#tt-body-index #header .profile button {border-color:transparent}
+	#tt-body-index #gateway {
+		display:flex !important;
+		position:relative;
+		z-index:11;
+		align-items:center;
+		background-color:#554e4a;
+		background-image:var(--marginn-cover);
+		background-size:160px 160px,cover,cover,cover;
+		color:white;
+		box-sizing:border-box;
+		min-height:calc(300px / var(--skin-scale));
+		padding:calc(82px / var(--skin-scale)) 0 calc(32px / var(--skin-scale));
+	}
+	.gateway-inner {display:grid; grid-template-columns:43% 43%; gap:8%; margin:auto; width:var(--canvas); align-items:center}
+	#gateway h2 {font-size:clamp(23px,2.5vw,32px); line-height:1.35; font-weight:400; margin:0 0 15px; color:inherit}
+	.marginn-search > div {display:flex; border-bottom:1px solid rgb(255 255 255 / .65)}
+	#gateway :is(input,button) {background:none; color:inherit; font:inherit; border:0; padding:0; min-height:44px}
+	#gateway input {flex:1; min-width:0}
+	#gateway input::placeholder {color:rgb(255 255 255 / .88)}
+	#gateway button {min-width:44px; cursor:pointer}
+	#gateway :focus-visible {outline:1px solid white;outline-offset:3px}
+	.marginn-latest {min-width:0}
+	.marginn-latest span {font-size:14px}
+	.marginn-latest a {display:-webkit-box; color:white; margin-top:12px; font-size:clamp(18px,1.7vw,24px); line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3}
+	.marginn-latest a:hover {text-decoration:underline; text-underline-offset:4px}
+	.featured-track {counter-reset:featured}
+	.featured-track li {counter-increment:featured}
+	.featured-thum.no-image {display:flex; flex-direction:column; justify-content:space-between; padding:12%; background:#fcfbf9; color:#242424; border:0; text-decoration:none}
+	.featured-thum.no-image:before {content:counter(featured,decimal-leading-zero); font:400 18px/1.2 "Didact Gothic",sans-serif; color:#666}
+	.featured-thum.no-image:is(:hover,:focus-visible) .featured-title {text-decoration:underline; text-underline-offset:4px}
+	.featured-thum.no-image .featured-title[hidden] {display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; font-size:clamp(16px,1.5vw,22px); line-height:1.4; word-break:keep-all; overflow-wrap:anywhere}
+}
+.sidebar .about-box .profile-motto {white-space:normal; overflow-wrap:anywhere}
+/* ── 3. 글 표지 ───────────────────────────────────────────────
+   머리말을 표지 위에 얹는다. 뉴스처럼 본문 그림을 대표 이미지로 쓰는 글(.picture)은 그림을 유리 너머처럼 흐리게 깔고,
+   섬네일을 따로 만든 글(추천, 분기, 소개, 공지)은 홈 배너와 같은 색 면을 인물 없이 쓴다.
+   .picture·.diffused·.ambient, data-effect, data-frame은 표지 스크립트가 붙인다. */
+@media screen and (min-width: 767.01px) {
+	#tt-body-page #header {
+		position:absolute; inset:0 0 auto; z-index:25; border:0; background:none;
+	}
+	#tt-body-page #header .blog-title a { color:#fff }
+	#tt-body-page #header .blog-title a:focus-visible { outline:1px solid white; outline-offset:4px }
+	#tt-body-page #header .profile button { border-color:transparent }
+	#tt-body-page #header .util .search { border-radius:50% }
+	#tt-body-page .post-cover {
+		display:grid; align-items:center; height:auto; top:0;
+		min-height:calc(300px / var(--skin-scale));
+		padding:calc(82px / var(--skin-scale)) 0 calc(32px / var(--skin-scale));
+	}
+	/* 표지가 본문 위에 떠 있으므로 본문을 표지 높이만큼 내린다. 제목이 길어 표지가 더 커지면 표지 스크립트가 맞춘다 */
+	#tt-body-page:not(.post-cover-hide) #container {
+		padding-top:calc(300px / var(--skin-scale));
+	}
+	#tt-body-page .post-cover .inner { display:block; padding-block:0 }
+	#tt-body-page .post-cover .category { margin-bottom:10px }
+	#tt-body-page .post-cover h1 { font-weight:400; font-size:clamp(24px,2.65vw,32px); line-height:1.32 }
+	#tt-body-page .post-cover.picture h1 { box-sizing:border-box; padding-right:max(0px, var(--canvas) - 30em) }
+	#tt-body-page .post-cover .meta { margin-top:16px; color:rgb(255 255 255 / .86) }
+
+	/* 3-1. 그림 표지 */
+	#tt-body-page .post-cover.picture {
+		background-color:#554e4a;
+		background-position:center 35%;
+	}
+	/* 스킨의 흐린 바탕을 쓰되 이미지 한가운데의 색은 살린다. */
+	#tt-body-page .picture::before { filter:blur(24px) brightness(.84) }
+	#tt-body-page .picture::after {
+		--sides:linear-gradient(to right, transparent, #000 min(16%,160px), #000 max(84%,100% - 160px), transparent);
+		-webkit-mask-image:var(--sides);
+		mask-image:var(--sides);
+		filter:none;
+	}
+	/* 위쪽은 로고 뒤, 아래쪽은 글 제목 뒤를 각각 어둡게 한다. */
+	#tt-body-page .picture .inner {
+		position:static;
+		background:linear-gradient(transparent, rgb(18 15 18 / .24) 12%, rgb(18 15 18 / .62) 34%, rgb(18 15 18 / .84));
+	}
+	#tt-body-page .picture .inner::before {
+		content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+		background:linear-gradient(rgb(16 14 18 / .72), rgb(16 14 18 / .56) 54px, transparent 120px),
+		           linear-gradient(90deg, rgb(12 10 15 / .32), transparent 47%);
+	}
+	/* 세로 포스터는 장면이 있는 높이를 골라 오른쪽에 둔다 */
+	#tt-body-page .picture[data-frame="auto"] { background-position:center var(--scene-y,50%) }
+	#tt-body-page .picture[data-frame="auto"]::after {
+		max-width:680px;
+		left:calc(50% + min(14%, 160px));
+		clip-path:inset(0 2px);
+		--sides:linear-gradient(to right, transparent 1%, #000 28%, #000 72%, transparent 99%);
+	}
+	/* 좌우와 같은 흐린 배경을 위까지 이어 놓고 선명한 그림을 서서히 드러낸다. */
+	#tt-body-page .picture.diffused::after {
+		-webkit-mask-image:var(--sides),linear-gradient(transparent 3%,rgb(0 0 0 / .08) 11%,rgb(0 0 0 / .38) 21%,rgb(0 0 0 / .83) 32%,#000 45%);
+		mask-image:var(--sides),linear-gradient(transparent 3%,rgb(0 0 0 / .08) 11%,rgb(0 0 0 / .38) 21%,rgb(0 0 0 / .83) 32%,#000 45%);
+		-webkit-mask-composite:source-in;
+		mask-composite:intersect;
+	}
+	#tt-body-page .picture.ambient::before {
+		filter:blur(38px) brightness(.82);
+		inset:-90px;
+	}
+	#tt-body-page .picture.ambient::after {
+		-webkit-mask-image:var(--sides),linear-gradient(transparent 8%,rgb(0 0 0 / .06) 16%,rgb(0 0 0 / .38) 24%,rgb(0 0 0 / .85) 34%,#000 45%);
+		mask-image:var(--sides),linear-gradient(transparent 8%,rgb(0 0 0 / .06) 16%,rgb(0 0 0 / .38) 24%,rgb(0 0 0 / .85) 34%,#000 45%);
+	}
+	#tt-body-page .picture.diffused .inner {
+		background:none;
+	}
+	#tt-body-page .picture.diffused .inner::before {
+		background:
+			linear-gradient(90deg,rgb(12 10 15 / .34),transparent 66%),
+			linear-gradient(to top,rgb(16 13 17 / .85),rgb(16 13 17 / .67) 23%,rgb(16 13 17 / .43) 43%,rgb(16 13 17 / .045) 65%,transparent 79%),
+			var(--sky,linear-gradient(rgb(18 16 20 / .66), rgb(18 16 20 / .44) 17%, rgb(18 16 20 / .09) 40%,transparent 56%));
+	}
+	#tt-body-page .picture.ambient {
+		--sky:radial-gradient(ellipse 78% 70% at 22% 0%,rgb(19 18 24 / .58), transparent 82%);
+	}
+	/* 한 층의 유리를 통과한 것처럼 가운데 그림도 흐리게 한다. */
+	#tt-body-page .picture[data-effect="frost"]::after {
+		filter:blur(var(--blur,15px)) saturate(.94);
+		-webkit-mask-image:var(--sides),linear-gradient(transparent, rgb(0 0 0 / .35) 16%, #000 44%,#000 82%,rgb(0 0 0 / .58));
+		mask-image:var(--sides),linear-gradient(transparent, rgb(0 0 0 / .35) 16%, #000 44%,#000 82%,rgb(0 0 0 / .58));
+		-webkit-mask-composite:source-in;
+		mask-composite:intersect;
+	}
+	#tt-body-page .picture[data-effect="frost"] .inner::after {
+		content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") repeat;
+	}
+
+	/* 3-2. 색 표지: 홈 배너의 갈회색과 강조색을 인물 없이 쓴다. 제목은 색이 옅은 왼쪽 3분의 2 안에 둔다 */
+	#tt-body-page .post-cover:not(.picture) {
+		--half:min(540px, 50vw / var(--skin-scale) - 30px);
+		background-color:#554e4a;
+		--left:color-mix(in srgb,var(--marginn-accent) 3%,#3f3e3e);
+		--middle:color-mix(in srgb,var(--marginn-accent) 5%,#4c4c4b);
+		--right:color-mix(in srgb,var(--marginn-accent) 10%,#585857);
+		background-image:
+			linear-gradient(to bottom,color-mix(in srgb,var(--middle) 42%,transparent),transparent),
+			linear-gradient(142deg,
+				var(--left) calc(50% - var(--half)),
+				var(--middle) calc(50% - var(--half)*.36),
+				var(--right) calc(50% - var(--half)*.04),
+				color-mix(in srgb,var(--marginn-accent) 24%,var(--right)) calc(50% + var(--half)*.35),
+				color-mix(in srgb,var(--marginn-accent) 82%,var(--right)) calc(50% + var(--half)*1.04)) !important;
+		background-size:auto;
+		background-repeat:no-repeat;
+		background-position:0 0;
+	}
+	#tt-body-page .post-cover:not(.picture)::before {
+		content:"";
+		position:absolute;
+		inset:0;
+		z-index:0;
+		pointer-events:none;
+		background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22384%22 height=%22320%22%3E%3Cfilter id=%22fiber%22 color-interpolation-filters=%22sRGB%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.75%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix type=%22saturate%22 values=%220%22/%3E%3CfeComponentTransfer%3E%3CfeFuncA type=%22linear%22 slope=%220%22 intercept=%22.4%22/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id=%22wash%22 color-interpolation-filters=%22sRGB%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.026 .02%22 numOctaves=%225%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix type=%22saturate%22 values=%220%22/%3E%3CfeComponentTransfer%3E%3CfeFuncA type=%22linear%22 slope=%220%22 intercept=%22.15%22/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23fiber)%22/%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23wash)%22/%3E%3C/svg%3E");
+		mix-blend-mode:overlay;
+		opacity:.48;
+		filter:none;
+	}
+	#tt-body-page .post-cover:not(.picture)::after {
+		content:none;
+	}
+	#tt-body-page .post-cover:not(.picture) h1 {
+		padding-right:calc(var(--canvas) * .32);
+		box-sizing:border-box;
+	}
+}
+/* ── 4. 휴대전화 글 화면의 머리말 ─────────────────────────────
+   맨 위에서는 머리말에 바탕이 없어 표지가 화면 위 끝까지 이어진다(글자는 흰색).
+   글을 읽다가 위로 돌아가 머리말이 다시 나올 때는 지금처럼 흰 바탕이고, 맨 위에 닿으면 바탕이 천천히 걷힌다.
+   m-top은 표지 스크립트가 화면이 맨 위(32px 안)에 있을 때 머리말에 붙인다. 분류 판을 열면 흰 바탕으로 돌아간다. */
+@media screen and (max-width: 767px) {
+	/* 홈의 표지 높이에 맞춘다. 네 줄을 넘는 제목도 자르지 않는다. */
+	#tt-body-index .featured-thum .featured-title[hidden] { font-weight:400; line-height:1.45 }
+	#tt-body-index .featured-posts .post-header h2 { line-height:1.4 }
+	.m-reading #tt-body-page #content .post-cover {
+		display:grid;
+		align-items:center;
+		min-height:285px;
+		box-sizing:border-box;
+		padding-block:66px 26px;
+	}
+	@media (max-height:700px) {
+		.m-reading #tt-body-page #content .post-cover { min-height:260px }
+	}
+	#tt-body-page .post-cover .inner { min-width:0 }
+	#tt-body-page .post-cover .inner > h1 {
+		font-size:clamp(20px,5.7vw,26px);
+		line-height:1.34;
+		text-wrap:balance;
+	}
+	#tt-body-page .post-cover .meta { margin-top:12px }
+	.m-reading #tt-body-page #header {
+		transition: transform .18s ease, background-color .6s ease, border-color .6s ease;
+	}
+	/* 블로그 이름 칸에도 흰 바탕이 따로 깔려 있다. 머리말과 함께 걷는다 */
+	.m-reading #tt-body-page #header .blog-title {
+		transition: background-color .6s ease;
+	}
+	.m-reading #tt-body-page #header .blog-title a,
+	.m-reading #tt-body-page #header .m-go {
+		transition: color .6s ease;
+	}
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top,
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top .blog-title {
+		background-color: transparent;
+		border-bottom-color: transparent;
+	}
+	/* 밝은 그림 위에서도 블로그 이름이 읽히게 머리말 뒤를 살짝 어둡게 한다. 흰 바탕일 때는 보이지 않는다 */
+	.m-reading #tt-body-page #header:before {
+		content: "";
+		position: absolute;
+		inset: 0 0 -28px;
+		z-index: -1;
+		pointer-events: none;
+		background: linear-gradient(rgb(16 14 18 / .5), rgb(16 14 18 / .28) 56%, transparent);
+		opacity: 0;
+		transition: opacity .6s ease;
+	}
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top:before {
+		opacity: 1;
+	}
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top .blog-title a,
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top .m-go {
+		color: #fff;
+	}
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top :is(a, button):focus-visible {
+		outline-color: #fff;
+	}
+}
+
+/* ── 5. 휴대전화 그림 표지 ────────────────────────────────────
+   PC의 그림 표지처럼 본문 그림 전체를 유리 너머로 본 듯 흐리게 깐다(전체 프로스트).
+   휴대전화는 제목이 표지의 대부분을 차지하므로 아래에서 올라오는 어둠을 PC보다 높게 잡는다. 색 표지는 그대로다. */
+@media screen and (max-width: 767px) {
+	#tt-body-page .post-cover.picture {
+		display: grid;
+		background-color: #554e4a;
+		background-position: center 35%;
+	}
+	#tt-body-page .picture:before {
+		inset: -90px;
+		filter: blur(38px) brightness(.82);
+	}
+	#tt-body-page .picture:after {
+		filter: blur(15px) saturate(.94);
+		-webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / .35) 16%, #000 44%, #000 82%, rgb(0 0 0 / .58));
+		mask-image: linear-gradient(transparent, rgb(0 0 0 / .35) 16%, #000 44%, #000 82%, rgb(0 0 0 / .58));
+	}
+	/* 글자 뒤의 어둠과 유리 결은 표지 전체에 깐다. 글자 칸은 그 위에 놓인다 */
+	#tt-body-page .picture .inner {
+		position: static;
+	}
+	#tt-body-page .picture .inner:before,
+	#tt-body-page .picture .inner:after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+	#tt-body-page .picture .inner:before {
+		background:
+			linear-gradient(90deg, rgb(12 10 15 / .3), transparent 80%),
+			linear-gradient(to top, rgb(16 13 17 / .76), rgb(16 13 17 / .56) 30%, rgb(16 13 17 / .4) 58%, rgb(16 13 17 / .24) 82%, rgb(16 13 17 / .14));
+	}
+	#tt-body-page .picture .inner:after {
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") repeat;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	#gateway *, #gateway *:before, #gateway *:after,
+	.sidebar .profile-links a, .sidebar .profile-links a:before,
+	.m-reading #tt-body-page #header, .m-reading #tt-body-page #header:before, .m-reading #tt-body-page #header .blog-title,
+	.m-reading #tt-body-page #header .blog-title a, .m-reading #tt-body-page #header .m-go {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+/*
+ * Book Club — https://www.tistory.com/skin/BookClub
+ * MIT License
+ * Copyright (c) TISTORY
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/* 블로그 이름: Didact Gothic은 낱말 사이 공백 뒤에 F가 오면 간격을 0.2em 더 벌린다. 글꼴의 자간 조정을 꺼서 낱말 사이를 같게 한다. */
+#header .blog-title { font-kerning:none }
