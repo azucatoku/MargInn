@@ -4078,7 +4078,7 @@ body .comment-form .submit button:focus {
 		line-height: 26px;
 	}
 	/* Book Club은 이름 링크의 높이를 38px로 고정해 둔다. 글자(26px) 아래에 12px이 더 남아 위아래 여백이 달라 보인다.
-	   높이를 글자에 맡겨 머리말을 60px로 하고 이름과 검색 동그라미를 같은 가운데에 둔다 */
+	   높이를 글자에 맡겨 머리말을 60px로 하고 이름과 돋보기의 중심을 맞춘다 */
 	#header h1 a,
 	#header .blog-title a {
 		height: auto;
@@ -4137,11 +4137,12 @@ body .comment-form .submit button:focus {
 		height: auto;
 		color: #fff;
 	}
-	/* 검색을 열면 프로필을 포함한 홈 전체를 흰색으로 덮는다. 분류와 같은 검색 줄을 쓴다. */
+	/* 홈과 카테고리에서 처음부터 같은 돋보기와 전체 화면 검색을 쓴다. */
 	#tt-body-index #header .util { padding: 14px 62px 0 18px }
-	/* 첫 프레임부터 같은 버튼을 쓴다. 기본 검색은 PC와 다른 목록 화면에만 둔다. */
-	#tt-body-index #header .util .search { display: none }
-	#tt-body-index #header .m-search-open {
+	#tt-body-category #header .util { padding: 8px 12px }
+	#tt-body-category #header .blog-title { padding-right: 60px }
+	:is(#tt-body-index, #tt-body-category) #header .util .search { display: none }
+	:is(#tt-body-index, #tt-body-category) #header .m-search-open {
 		position: relative;
 		z-index: 20;
 		float: right;
@@ -4154,7 +4155,8 @@ body .comment-form .submit button:focus {
 		background: none;
 		color: #fff;
 	}
-	#tt-body-index #header .m-search-open svg { width: 22px; height: 22px }
+	#tt-body-category #header .m-search-open { color: var(--marginn-text) }
+	:is(#tt-body-index, #tt-body-category) #header .m-search-open svg { width: 22px; height: 22px }
 	html:has(.m-search-screen[open]) { overflow: hidden }
 	.m-search-screen {
 		position: fixed;
@@ -4174,7 +4176,7 @@ body .comment-form .submit button:focus {
 	}
 	.m-search-screen[open] { display: flex; flex-direction: column }
 	.m-search-screen::backdrop { background: transparent }
-	#tt-body-index .m-search-screen > nav.category {
+	:is(#tt-body-index, #tt-body-category) .m-search-screen > nav.category {
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		padding-bottom: max(16px, env(safe-area-inset-bottom));

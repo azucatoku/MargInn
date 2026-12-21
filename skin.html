@@ -1286,9 +1286,9 @@
 		return form;
 	}
 
-	function buildHomeSearch() {
-		var launch = document.querySelector("#tt-body-index #header .m-search-open");
-		if (!launch || !window.HTMLDialogElement) return;
+	var launch = window.HTMLDialogElement && document.querySelector(":is(#tt-body-index, #tt-body-category) #header .m-search-open");
+	function buildHeaderSearch() {
+		if (!launch) return;
 		var panel = document.getElementById("m-cat"), nav = panel && panel.querySelector("nav.category"),
 			screen = el("dialog", "m-search-screen"), form = makeSearch(),
 			input = form.querySelector("input"), back = el("button", "m-search-back");
@@ -1300,7 +1300,7 @@
 		form.prepend(back);
 		screen.appendChild(form);
 		document.body.appendChild(screen);
-		/* 홈 분류와 검색에서 티스토리 분류 목록 하나를 번갈아 쓴다. */
+		/* 홈과 카테고리에서 분류 목록 하나를 펼침 영역과 검색 화면이 함께 쓴다. */
 		function showSearch() {
 			if (nav) screen.appendChild(nav);
 			screen.showModal();
@@ -1380,7 +1380,7 @@
 		document.addEventListener("keydown", escape);
 
 		panel.id = "m-cat";
-		if (document.body.id !== "tt-body-index") panel.appendChild(makeSearch());
+		if (!launch) panel.appendChild(makeSearch());
 		panel.appendChild(nav);
 		row.classList.add("m-head");
 		if (!head) content.appendChild(row);
@@ -1458,7 +1458,7 @@
 
 	function on() {
 		var entry = document.querySelector("#tt-body-page #content .entry-content");
-		if (!built) { built = true; buildCat(); buildHomeSearch(); }
+		if (!built) { built = true; buildCat(); buildHeaderSearch(); }
 		if (entry && !frames.length) wrapTables(entry);
 		count();
 		subscribe();
