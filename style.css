@@ -4139,6 +4139,8 @@ body .comment-form .submit button:focus {
 	}
 	/* 검색을 열면 프로필을 포함한 홈 전체를 흰색으로 덮는다. 분류와 같은 검색 줄을 쓴다. */
 	#tt-body-index #header .util { padding: 14px 62px 0 18px }
+	/* 첫 프레임부터 같은 버튼을 쓴다. 기본 검색은 PC와 다른 목록 화면에만 둔다. */
+	#tt-body-index #header .util .search { display: none }
 	#tt-body-index #header .m-search-open {
 		position: relative;
 		z-index: 20;
@@ -4170,10 +4172,15 @@ body .comment-form .submit button:focus {
 		color: var(--marginn-text);
 		overscroll-behavior: contain;
 	}
+	.m-search-screen[open] { display: flex; flex-direction: column }
 	.m-search-screen::backdrop { background: transparent }
+	#tt-body-index .m-search-screen > nav.category {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-bottom: max(16px, env(safe-area-inset-bottom));
+	}
 	.m-search-screen .m-find .m-search-back { margin: 0 0 0 -12px }
 	.m-search-screen .m-find input:focus { outline: none }
-	.m-search-screen .m-find:focus-within { border-bottom-color: var(--marginn-control) }
 	@media (prefers-reduced-motion: no-preference) {
 		.m-search-screen { opacity: 0; transition: opacity .18s ease, display .18s allow-discrete, overlay .18s allow-discrete }
 		.m-search-screen[open] { opacity: 1 }
@@ -4520,52 +4527,52 @@ body .comment-form .submit button:focus {
 
 	/* 5-2. 분류 목록: 상위 분류는 한 줄에 하나, 하위 분류는 이어서 쓴다(한 줄에 하나씩 쓰면 화면 두 장 길이가 된다).
 	        지금 보는 분류만 주황. 새 글은 PC와 같은 주황 점 */
-	#m-cat nav.category {
+	:is(#m-cat, .m-search-screen) nav.category {
 		margin: 0;
 		padding-bottom: 4px;
 	}
-	#m-cat nav.category ul li {
+	:is(#m-cat, .m-search-screen) nav.category ul li {
 		padding: 0;
 		font-weight: 400;
 		font-size: 16px;
 	}
-	#m-cat nav.category ul li:before {
+	:is(#m-cat, .m-search-screen) nav.category ul li:before {
 		content: none;
 	}
-	#m-cat nav.category ul li ul,
-	#m-cat nav.category ul li ul li ul {
+	:is(#m-cat, .m-search-screen) nav.category ul li ul,
+	:is(#m-cat, .m-search-screen) nav.category ul li ul li ul {
 		overflow: visible;
 		margin: 0;
 		padding: 0;
 	}
-	#m-cat nav.category ul li a {
+	:is(#m-cat, .m-search-screen) nav.category ul li a {
 		display: block;
 		text-decoration: none;
 		line-height: 44px;
 		color: var(--marginn-soft-black);
 	}
 	/* 상위 분류와 하위 분류가 섞여 보이지 않게 상위 분류 앞에 여백을 둔다 */
-	#m-cat nav.category .category_list > li + li {
+	:is(#m-cat, .m-search-screen) nav.category .category_list > li + li {
 		margin-top: 8px;
 	}
-	#m-cat nav.category ul.sub_category_list {
+	:is(#m-cat, .m-search-screen) nav.category ul.sub_category_list {
 		display: flex;
 		flex-wrap: wrap;
 		column-gap: 17px;
 		padding-bottom: 6px;
 	}
-	#m-cat nav.category ul.sub_category_list li {
+	:is(#m-cat, .m-search-screen) nav.category ul.sub_category_list li {
 		font-size: 14px;
 	}
-	#m-cat nav.category ul.sub_category_list li a {
+	:is(#m-cat, .m-search-screen) nav.category ul.sub_category_list li a {
 		line-height: 38px;
 		color: var(--marginn-text);
 	}
 	/* 접힌 줄의 이름과 같은 '분류 전체보기' 링크는 한 번 더 보이지 않게 한다(HTML에는 남는다) */
-	#m-cat nav.category .tt_category > li > a.link_tit {
+	:is(#m-cat, .m-search-screen) nav.category .tt_category > li > a.link_tit {
 		display: none;
 	}
-	#m-cat nav.category ul li.selected > a {
+	:is(#m-cat, .m-search-screen) nav.category ul li.selected > a {
 		color: var(--marginn-accent);
 	}
 	.list-type-thumbnail .post-item .date { color: var(--marginn-control); }
@@ -5021,11 +5028,11 @@ body .comment-form .submit button:focus {
 	.m-reading #tt-body-page #header.m-start { transition: border-color .6s ease }
 	html.m-reading:not(.m-browsing) #tt-body-page #header.m-start:not(.m-away) { position: absolute }
 	/* 표지가 있는 글만 흰 바탕을 따로 둔다. 맨 위로 돌아오면 아래부터 걷히고 끝에는 완전히 투명하다. */
-	.m-reading #tt-body-page:has(#content .post-cover) #header,
-	.m-reading #tt-body-page:has(#content .post-cover) #header .blog-title {
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header,
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header .blog-title {
 		background-color: transparent;
 	}
-	.m-reading #tt-body-page:has(#content .post-cover) #header:after {
+	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header:after {
 		content: "";
 		position: absolute;
 		inset: 0;
@@ -5045,7 +5052,7 @@ body .comment-form .submit button:focus {
 		border-bottom-color: transparent;
 	}
 	/* 밝은 그림 위에서도 블로그 이름이 읽히게 머리말 뒤를 살짝 어둡게 한다. 흰 바탕일 때는 보이지 않는다 */
-	.m-reading #tt-body-page #header:before {
+	html.m-reading:not(.m-browsing) #tt-body-page #header:before {
 		content: "";
 		position: absolute;
 		inset: 0 0 -28px;
@@ -5064,6 +5071,11 @@ body .comment-form .submit button:focus {
 	}
 	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top :is(a, button):focus-visible {
 		outline-color: #fff;
+	}
+	/* 분류를 열 때는 목록과 머리말이 동시에 흰 바탕으로 바뀐다. */
+	html.m-reading.m-browsing #tt-body-page #header,
+	html.m-reading.m-browsing #tt-body-page #header :is(.blog-title a, .m-go) {
+		transition: none;
 	}
 }
 
