@@ -4453,9 +4453,8 @@ body .comment-form .submit button:focus {
 		box-sizing: border-box;
 		background: #fff;
 		border-bottom: 1px solid var(--marginn-hairline);
-		transition: transform .18s ease;
 	}
-	.m-reading #header.m-away:not(:has(:focus-visible)) { transform: translateY(-100%); }
+	html.m-reading:not(.m-browsing) #header.m-away:not(:has(:focus-visible)) { transform: translateY(-100%); }
 	.m-reading #header .util { display: none; }
 	.m-reading #header .blog-title {
 		padding: 13px 60px 12px 24px;
@@ -5021,11 +5020,15 @@ body .comment-form .submit button:focus {
 		text-wrap:balance;
 	}
 	#tt-body-page .post-cover .meta { margin-top:12px }
-	.m-reading #tt-body-page #header {
+	/* 분류를 여닫을 때는 원래 위치와 색으로 즉시 바꾸고 다음 세로 스크롤부터 전환한다. */
+	.m-reading #tt-body-page #header.m-scroll {
 		transition: transform .18s ease, border-color .6s ease;
 	}
+	.m-reading #tt-body-page #header.m-scroll:before { transition: opacity .6s ease }
+	.m-reading #tt-body-page #header.m-scroll:after { transition: background-position .6s ease-in-out }
+	.m-reading #tt-body-page #header.m-scroll :is(.blog-title a, .m-go) { transition: color .6s ease }
 	/* 처음 내릴 때는 표지와 함께 스크롤한다. 화면 밖에서 고정 머리말로 바꿀 때는 이동 효과를 생략한다. */
-	.m-reading #tt-body-page #header.m-start { transition: border-color .6s ease }
+	.m-reading #tt-body-page #header.m-scroll.m-start { transition: border-color .6s ease }
 	html.m-reading:not(.m-browsing) #tt-body-page #header.m-start:not(.m-away) { position: absolute }
 	/* 표지가 있는 글만 흰 바탕을 따로 둔다. 맨 위로 돌아오면 아래부터 걷히고 끝에는 완전히 투명하다. */
 	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header,
@@ -5039,14 +5042,9 @@ body .comment-form .submit button:focus {
 		z-index: -1;
 		pointer-events: none;
 		background: linear-gradient(#fff 33.333%, transparent 66.667%) top / 100% 300% no-repeat;
-		transition: background-position .6s ease-in-out;
 	}
 	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top:after {
 		background-position: bottom;
-	}
-	.m-reading #tt-body-page #header .blog-title a,
-	.m-reading #tt-body-page #header .m-go {
-		transition: color .6s ease;
 	}
 	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top {
 		border-bottom-color: transparent;
@@ -5060,7 +5058,6 @@ body .comment-form .submit button:focus {
 		pointer-events: none;
 		background: linear-gradient(rgb(16 14 18 / .5), rgb(16 14 18 / .28) 56%, transparent);
 		opacity: 0;
-		transition: opacity .6s ease;
 	}
 	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top:before {
 		opacity: 1;
@@ -5071,11 +5068,6 @@ body .comment-form .submit button:focus {
 	}
 	html.m-reading:not(.m-browsing) #tt-body-page:has(#content .post-cover) #header.m-top :is(a, button):focus-visible {
 		outline-color: #fff;
-	}
-	/* 분류를 열 때는 목록과 머리말이 동시에 흰 바탕으로 바뀐다. */
-	html.m-reading.m-browsing #tt-body-page #header,
-	html.m-reading.m-browsing #tt-body-page #header :is(.blog-title a, .m-go) {
-		transition: none;
 	}
 }
 

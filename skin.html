@@ -78,8 +78,12 @@
 	if (document.body.id === "tt-body-page" && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
 		document.documentElement.classList.add("m-reading");
 	}
-	function mark() {
-		var y = Math.max(0, window.scrollY);
+	function mark(event) {
+		var y = Math.max(0, window.scrollY), root = document.documentElement;
+		if (event && root.classList.contains("m-reading")) {
+			if (root.classList.contains("m-browsing")) return;
+			header.classList.toggle("m-scroll", true);
+		}
 		header.classList.toggle("m-top", y <= 32 || (y < 52 && header.classList.contains("m-start")));
 	}
 	window.addEventListener("scroll", mark, { passive: true });
@@ -1333,12 +1337,13 @@
 
 		function scroll() {
 			var y = Math.max(0, window.scrollY);
+			if (!panel.hidden || y === last) return;
 			rise = y < last ? rise + last - y : 0;
 			/* 맨 위에서 내려갈 때는 머리말이 표지에 붙어 있다. 위로 되돌아갈 때부터 고정한다. */
 			if (y === 0) header.classList.add("m-start");
 			else if (rise && last >= 52) header.classList.remove("m-start");
 			var onCover = header.classList.contains("m-start") && y < 52;
-			if (!panel.hidden || onCover || y <= 32 || rise >= 48) header.classList.remove("m-away");
+			if (onCover || y <= 32 || rise >= 48) header.classList.remove("m-away");
 			else if (y > last) header.classList.add("m-away");
 			last = y;
 		}
@@ -1348,7 +1353,7 @@
 			btn.setAttribute("aria-expanded", String(open));
 			btn.setAttribute("aria-label", open ? "분류 닫기" : (fresh ? "분류 열기, 새 글 있음" : "분류 열기"));
 			if (reading) {
-				header.classList.remove("m-away");
+				header.classList.remove("m-scroll");
 				root.classList.toggle("m-browsing", open);
 				behind.forEach(function (item) { item.inert = open; });
 				end.setAttribute("aria-expanded", String(open));
@@ -1399,7 +1404,7 @@
 			if (reading) {
 				window.removeEventListener("scroll", scroll);
 				root.classList.remove("m-reading", "m-browsing");
-				header.classList.remove("m-away", "m-start");
+				header.classList.remove("m-away", "m-start", "m-scroll");
 				if (!panel.hidden) behind.forEach(function (item) { item.inert = false; });
 			}
 			home.parent.insertBefore(nav, home.next);
