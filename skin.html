@@ -63,9 +63,6 @@
 				<p class="m-count"></p>
 				<button type="button" class="m-subscribe">구독하기</button>
 			</div>
-			<nav id="gnb">
-				[##_blog_menu_##]
-			</nav>
 		</div>
 	</header>
 <!-- [휴대전화 글 화면의 머리말]
@@ -520,8 +517,7 @@
 	var cover = document.querySelector("#tt-body-page #content .post-cover"), container = document.getElementById("container");
 	if (!cover) return;
 	var h1 = cover.querySelector("h1"), pc = window.matchMedia("(min-width: 767.01px)"),
-		found = /url\((["']?)(.*?)\1\)/.exec(cover.style.backgroundImage || ""),
-		names = ["picture", "diffused", "ambient"], i;
+		found = /url\((["']?)(.*?)\1\)/.exec(cover.style.backgroundImage || "");
 	/* 연도와 월이 두 줄로 갈라지지 않도록 한다 */
 	if (h1 && !h1.children.length) h1.textContent = h1.textContent.replace(/(\d{4}년) (?=\d+월)/g, "$1\u00a0");
 
@@ -568,8 +564,7 @@
 	var colorCategories = [];
 	var category = cover.getAttribute("data-category") || "";
 	if (found && !colorCategories.some(function (name) { return category === name || category.indexOf(name + "/") === 0; })) {
-		for (i = 0; i < names.length; i++) cover.classList.add(names[i]);
-		cover.setAttribute("data-effect", "frost");
+		cover.classList.add("picture");
 		cover.setAttribute("data-frame", "landscape");
 		var image = new Image();
 		image.onload = function () {
@@ -584,8 +579,7 @@
 		};
 		/* 그림을 받지 못하면 색 표지로 둔다 */
 		image.onerror = function () {
-			for (i = 0; i < names.length; i++) cover.classList.remove(names[i]);
-			cover.removeAttribute("data-effect");
+			cover.classList.remove("picture");
 			cover.removeAttribute("data-frame");
 		};
 		image.src = found[2];
