@@ -3264,18 +3264,6 @@ body {
     padding-top: 0 !important;
 }
 
-/* 광고 숨김: 광고를 쉬는 동안 옛 글 본문의 애드센스 칸과 티스토리가 넣는 광고 칸을 가린다.
-   ins 전체를 가리는 넓은 규칙이지만, 옛 글의 광고 코드를 글마다 정리하기 전에는 좁히거나 지우지 않는다
-   (지우면 예전 광고가 다시 보인다). 고칠 때는 추가승인필요.md의 순서를 따른다.
-   2026-12-20에 함께 지운 것: 중괄호가 잘못돼 한 번도 적용된 적 없는 .adadwrap 미디어 규칙,
-   스킨과 확인한 글 어디에도 없는 .header-ad-box 자리 확보 규칙(회색 100px 빈 상자). */
-.adsbygoogle, ins, [data-ad-slot], [data-tistory-react-app="NaverAd"] {
-    display: none !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
 /* 대표 글 (홈의 전체 글 위): 섬네일 줄 + 화살표 + 자동 넘김 + 위치 점
    HTML은 글 목록(s_list) 안에 있어 개별 글 화면에는 없다. 홈이 아닌 목록 화면에서는 숨기고 스크립트가 지운다. */
 .featured-posts {
