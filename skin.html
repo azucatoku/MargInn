@@ -1239,6 +1239,14 @@
 </script>
 </s_t3>
 <script src="./images/script.js"></script>
+<!-- [프로필 사진] 누르면 관리·글쓰기·로그인이 열린다. 여닫는 동작을 script.js가 붙인 뒤 사이드바의 이름 바로 오른쪽으로 옮긴다. 모양은 style.css의 '.about-box .profile'.
+     머리말에 그대로 두려면 이 script와 style.css의 ':has(#aside .profile-name)' 줄을 지운다 -->
+<script>
+(function () {
+	var photo = document.querySelector("#header .util .profile"), name = document.querySelector("#aside .about-box .profile-name");
+	if (photo && name) name.after(photo);
+})();
+</script>
 <script>
 /* [모바일] 767px 이하에서만 움직인다. 768px 이상에서는 아무것도 만들지 않고, 창이 넓어지면 만든 것을 걷어 낸다.
    하는 일은 넷이다.
@@ -1300,7 +1308,7 @@
 		return picks;
 	}
 
-	var launch = window.HTMLDialogElement && document.querySelector(":is(#tt-body-index, #tt-body-category) #header .m-search-open");
+	var launch = window.HTMLDialogElement && document.querySelector("body:not(#tt-body-page) #header .m-search-open");
 	function buildHeaderSearch() {
 		var opener = launch || document.querySelector("#m-cat .m-search-link");
 		if (!opener) return;
