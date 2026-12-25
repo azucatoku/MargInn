@@ -308,8 +308,6 @@
 						</div>
 						<div class="featured-viewport">
 							<ul class="featured-track" id="featured-track"></ul>
-							<button type="button" class="prev" aria-controls="featured-track">이전 대표 글</button>
-							<button type="button" class="next" aria-controls="featured-track">다음 대표 글</button>
 						</div>
 						<script>
 						(function () {
@@ -385,7 +383,7 @@
 							function visible() { var r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight); }
 							function tick() { if (!hover && !focus && !stopped && !document.hidden && visible()) go(1); }
 							function restart() { if (timer) clearInterval(timer); timer = (calm || stopped) ? null : setInterval(tick, 6000); }
-							/* 제목줄 오른쪽: 멈춤 단추 + 위치 점(대표 글 수만큼, 지금 보이는 칸만 주황) */
+							/* 제목줄 오른쪽: 멈춤 단추 + 위치 점 + 화살표(점은 대표 글 수만큼, 지금 보이는 칸만 주황) */
 							var box = document.createElement("p"), toggle = document.createElement("button"), dotBox = document.createElement("span");
 							box.className = "featured-dots";
 							dotBox.setAttribute("aria-hidden", "true");
@@ -401,13 +399,26 @@
 							label();
 							if (!calm) box.appendChild(toggle);
 							box.appendChild(dotBox);
+							/* 화살표: 위치 점 옆. 마우스나 키보드 초점이 있는 동안에는 자동으로 넘기지 않는다 */
+							[["prev", "이전 대표 글", "M9 3l-7 7 7 7M2 10h16", -1], ["next", "다음 대표 글", "M11 3l7 7-7 7M18 10H2", 1]].forEach(function (a) {
+								var b = document.createElement("button");
+								b.type = "button";
+								b.className = "featured-arrow " + a[0];
+								b.setAttribute("aria-label", a[1]);
+								b.setAttribute("aria-controls", "featured-track");
+								b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="' + a[2] + '"/></svg>';
+								b.onclick = function () { go(a[3]); restart(); };
+								b.onmouseenter = function () { hover = true; };
+								b.onmouseleave = function () { hover = false; };
+								b.onfocus = function () { focus = b.matches(":focus-visible"); };
+								b.onblur = function () { focus = false; };
+								box.appendChild(b);
+							});
 							head.appendChild(box);
 							head.querySelector("em").textContent = n; /* 개수 숫자를 실제 칸 수에 맞춤 */
-							w.querySelector(".prev").onclick = function () { go(-1); restart(); };
-							w.querySelector(".next").onclick = function () { go(1); restart(); };
 							v.addEventListener("mouseenter", function () { hover = true; });
 							v.addEventListener("mouseleave", function () { hover = false; });
-							/* 초점은 섬네일 줄(링크·화살표) 안에 있을 때만 멈춤으로 본다. 멈춤 단추에 초점이 남아도 다시 시작은 바로 된다 */
+							/* 초점은 섬네일 줄 안에 있을 때만 멈춤으로 본다. 멈춤 단추에 초점이 남아도 다시 시작은 바로 된다 */
 							v.addEventListener("focusin", function () { focus = true; });
 							v.addEventListener("focusout", function () { focus = false; });
 							t.addEventListener("scroll", function () { upd(); sync(); });
@@ -1253,7 +1264,7 @@
    1) 분류: 사이드바의 분류 목록을 글 흐름 안의 접힌 판(.m-cat)으로 옮기고, 여닫는 단추(.m-go)를 단다.
       링크는 처음부터 HTML에 있던 것을 옮길 뿐이다. 제목 태그는 건드리지 않는다.
       - 홈과 목록 화면: 목록의 머리('전체 글', '분류 이름') 오른쪽 끝에 '분류' 단추를 단다.
-      - 글 화면: 머리말과 글 끝에서 같은 분류 판을 연다.
+      - 글 화면: 머리말과 글 끝에서 같은 분류 판을 연다. 글 중간에서는 머리말에 지금 읽는 소제목이 나오고 누르면 목차가 열린다.
    2) 5칸 이상인 표에 가로 넘김 틀(.m-table)을 씌운다.
    3) 홈 표지의 구독자 수를 티스토리의 공개 블로그 정보에서 읽어 채운다. 읽지 못하면 비워 둔다(자리는 그대로다).
    4) 홈 표지의 구독하기를 티스토리의 구독 단추에 잇는다. 티스토리 단추를 찾았을 때만 보인다.
@@ -1349,13 +1360,13 @@
 			title = head && head.querySelector("h1, h2"), row = head || el("div", "m-row"),
 			btn = el("button", "m-go"), panel = el("div", "m-cat"),
 			home = { parent: nav.parentNode, next: nav.nextSibling },
-			fresh = !!nav.querySelector('img[alt="N"]'), end, opener,
+			fresh = !!nav.querySelector('img[alt="N"]'), end, opener, toc = null,
 			root = document.documentElement, last = window.scrollY, rise = 0, behind = [];
 
 
 		function scroll() {
 			var y = Math.max(0, window.scrollY);
-			if (!panel.hidden || y === last) return;
+			if (!panel.hidden || (toc && toc.isOpen()) || y === last) return;
 			rise = y < last ? rise + last - y : 0;
 			/* 맨 위에서 내려갈 때는 머리말이 표지에 붙어 있다. 위로 되돌아갈 때부터 고정한다. */
 			if (y === 0) header.classList.add("m-start");
@@ -1376,6 +1387,7 @@
 				behind.forEach(function (item) { item.inert = open; });
 				end.setAttribute("aria-expanded", String(open));
 				if (open) panel.scrollTop = 0;
+				if (toc) toc.paint();
 			}
 			if (open && trigger === end) btn.focus({ preventScroll: true });
 			if (!open && opener) {
@@ -1385,12 +1397,126 @@
 			}
 		}
 		function escape(e) {
+			if (toc && toc.isOpen() && e.key === "Escape") { e.preventDefault(); toc.close(); return; }
 			if (!panel.hidden && e.key === "Escape" && !document.querySelector(".m-search-screen[open]")) { e.preventDefault(); toggle(false); }
 		}
 		function control(button) {
 			button.type = "button";
 			button.setAttribute("aria-controls", "m-cat");
-			button.addEventListener("click", function () { toggle(panel.hidden, button); });
+			button.addEventListener("click", function () {
+				if (toc && toc.isOpen()) toc.close(); else toggle(panel.hidden, button);
+			});
+		}
+
+		/* ── 글 목차(머리말) ──
+		   글 중간에서 머리말이 다시 나올 때 블로그 이름 대신 지금 읽는 소제목을 보인다. 누르면 목차가 열린다.
+		   아래 주황 선은 전체 소제목 가운데 몇 번째인지를 길이로 알린다.
+		   첫 소제목 앞과 글이 끝난 뒤, 분류를 열었을 때는 블로그 이름이다. 소제목이 3개 미만인 글에는 만들지 않는다. */
+		function buildToc() {
+			var body = content.querySelector(".entry-content"), area = body && (body.querySelector(".contents_style") || body),
+				heads = area ? Array.prototype.filter.call(area.querySelectorAll("h2, h3, h4"), function (h) {
+					return !h.closest("blockquote, table, form, .another_category") && h.textContent.trim() !== "";
+				}) : [];
+			if (heads.length < 3) return null;
+			var here = el("button", "m-here"), no = el("span", "m-no"), name = el("span", "m-name"), line = el("span", "m-line"),
+				list = el("nav", "m-toc"), ol = el("ol"), links = [], cur = -1, opened = false, wait = false, timer = null, wide = 0,
+				top = +heads[0].tagName.charAt(1), gone = false,
+				items = heads.map(function (h) {
+					var mark = h.querySelector(".marginn-no"), title = h.querySelector(".marginn-name") || h;
+					return { no: mark ? mark.textContent.trim() : "", name: title.textContent.replace(/\s+/g, " ").trim(), from: lead(h), sub: !mark && +h.tagName.charAt(1) > top };
+				});
+			/* 소제목 앞에 구분선과 사진이 있으면 그 구분선부터 한 항목으로 본다(글 안의 목차가 가는 자리와 같다) */
+			function lead(h) {
+				for (var e = h.previousElementSibling, i = 0; e && i < 5; e = e.previousElementSibling, i++) {
+					if (e.tagName === "HR") return e;
+					if (e.tagName !== "FIGURE" && (e.tagName !== "P" || e.textContent.trim())) break;
+				}
+				return h;
+			}
+			items.forEach(function (item, k) {
+				var li = el("li", item.sub ? "sub" : ""), a = el("a");
+				if (!item.from.id) item.from.id = "m-toc-" + (k + 1);
+				a.href = "#" + item.from.id;
+				a.appendChild(el("span", "m-no", item.no));
+				a.appendChild(el("span", "m-name", item.name));
+				/* 이동은 링크가 스스로 한다. 주소에 남으므로 브라우저의 뒤로 가기로 읽던 자리에 돌아온다 */
+				a.addEventListener("click", function () { opener = null; show(false); });
+				li.appendChild(a);
+				ol.appendChild(li);
+				links.push(a);
+				wide = Math.max(wide, item.no.length);
+			});
+			function show(v) {
+				opened = v;
+				list.hidden = !v;
+				here.setAttribute("aria-expanded", String(v));
+				btn.classList.toggle("is-close", v);
+				if (v) {
+					header.classList.remove("m-scroll");
+					root.classList.add("m-browsing");
+					behind.forEach(function (item) { item.inert = true; });
+					btn.setAttribute("aria-label", "목차 닫기");
+					links.forEach(function (a, k) { if (k === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+					if (links[cur]) list.scrollTop = links[cur].offsetTop - list.clientHeight / 2;
+				} else toggle(false);
+				label();
+			}
+			function label() { here.setAttribute("aria-label", opened ? "목차 닫기" : "목차 열기" + (items[cur] ? ", 지금 " + items[cur].name : "")); }
+			function write() {
+				no.textContent = items[cur].no;
+				no.hidden = !items[cur].no;
+				name.textContent = items[cur].name;
+				here.classList.remove("is-turning");
+			}
+			/* 지금 읽는 항목: 화면 위에서 140px 선을 지난 마지막 항목 */
+			function paint() {
+				wait = false;
+				if (opened || gone) return;
+				var lo = 0, hi = items.length - 1, at = -1, mid, was = header.classList.contains("m-titled");
+				while (lo <= hi) {
+					mid = (lo + hi) >> 1;
+					if (items[mid].from.getBoundingClientRect().top <= 140) { at = mid; lo = mid + 1; } else hi = mid - 1;
+				}
+				header.classList.toggle("m-titled", at >= 0 && panel.hidden && area.getBoundingClientRect().bottom > 52);
+				if (at === cur || at < 0) return;
+				cur = at;
+				label();
+				line.style.width = (at + 1) / items.length * 100 + "%";
+				clearTimeout(timer);
+				if (!was || header.classList.contains("m-away")) write();
+				else { here.classList.add("is-turning"); timer = setTimeout(write, 150); }
+			}
+			function later() { if (!wait) { wait = true; requestAnimationFrame(paint); } }
+			here.type = "button";
+			here.setAttribute("aria-controls", "m-toc");
+			here.appendChild(no);
+			here.appendChild(name);
+			here.addEventListener("click", function () { show(!opened); });
+			line.setAttribute("aria-hidden", "true");
+			list.id = "m-toc";
+			list.setAttribute("aria-label", "글 목차");
+			list.appendChild(ol);
+			[header, list].forEach(function (e) { e.style.setProperty("--m-no", wide > 2 ? "28px" : "20px"); });
+			header.insertBefore(here, btn);
+			header.appendChild(line);
+			header.parentNode.insertBefore(list, header.nextSibling);
+			window.addEventListener("scroll", later, { passive: true });
+			window.addEventListener("resize", later);
+			return {
+				isOpen: function () { return opened; },
+				close: function () { show(false); here.focus({ preventScroll: true }); },
+				paint: paint,
+				start: function () { list.hidden = true; here.setAttribute("aria-expanded", "false"); label(); paint(); },
+				remove: function () {
+					window.removeEventListener("scroll", later);
+					window.removeEventListener("resize", later);
+					clearTimeout(timer);
+					if (opened) show(false);
+					gone = true;
+					header.classList.remove("m-titled");
+					here.remove(); line.remove(); list.remove();
+				}
+			};
 		}
 		control(btn);
 		btn.appendChild(el("span", "m-lines"));
@@ -1423,8 +1549,13 @@
 			row.parentNode.insertBefore(panel, row.nextSibling);
 		}
 		toggle(false);
+		if (reading) {
+			toc = buildToc();
+			if (toc) toc.start();
+		}
 		undo.push(function () {
 			document.removeEventListener("keydown", escape);
+			if (toc) { toc.remove(); toc = null; }
 			if (reading) {
 				window.removeEventListener("scroll", scroll);
 				root.classList.remove("m-reading", "m-browsing");

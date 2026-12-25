@@ -2,7 +2,7 @@
 <skin>
   <information>
     <name>MargInn</name>
-    <version>1.02</version>
+    <version>1.03</version>
     <description>긴 글을 위한 반응형 스킨입니다. PC에서는 여백에 목차를 두고 휴대전화에서는 읽는 방향에 따라 머리말을 접습니다.</description>
     <license>Book Club © TISTORY (MIT License). 원본 라이선스 전문은 style.css에 있습니다.</license>
   </information>
